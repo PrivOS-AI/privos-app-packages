@@ -404,9 +404,9 @@ function createDefaultApp(): McpApp {
 	};
 
 	// Generic JSON-RPC request to the host bridge over postMessage.
-	// tools/call default is above typical server-side fetch timeouts (20s) so the
-	// app can surface a real upstream error instead of a generic bridge timeout.
-	const DEFAULT_TOOLS_CALL_TIMEOUT_MS = 30_000;
+	// tools/call waits longer than the platform's own limit on a tool call (the cluster gives the app 60 s, the Hub
+	// waits 65 s), so the app sees the real result or the real upstream error, never a bridge timeout first.
+	const DEFAULT_TOOLS_CALL_TIMEOUT_MS = 70_000;
 	/** JSON-RPC notification — no id, so the host never replies and nothing is pending. */
 	const sendNotification = (method: string, params: any): void => {
 		window.parent.postMessage({ jsonrpc: '2.0', method, params }, '*');
