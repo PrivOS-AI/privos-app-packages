@@ -11,10 +11,10 @@ function boot(opts: { rendered: boolean; bootedFlag?: boolean }) {
 	const root = { childElementCount: opts.rendered ? 1 : 0, innerHTML: opts.rendered ? '<div>app</div>' : '' };
 	const posted: unknown[] = [];
 	let timeout: (() => void) | undefined;
-	let onError: ((event: unknown) => void) | undefined;
+	const listeners: Record<string, (event: unknown) => void> = {};
 	const window: Record<string, unknown> = {
 		__privosUiBooted: opts.bootedFlag,
-		addEventListener: (_type: string, listener: (event: unknown) => void) => { onError = listener; },
+		addEventListener: (type: string, listener: (event: unknown) => void) => { listeners[type] = listener; },
 	};
 	vm.runInNewContext(MCP_UI_SHELL_WATCHDOG_SCRIPT, {
 		window,
@@ -22,7 +22,14 @@ function boot(opts: { rendered: boolean; bootedFlag?: boolean }) {
 		parent: { postMessage: (message: unknown) => posted.push(message) },
 		setTimeout: (fn: () => void) => { timeout = fn; },
 	});
-	return { root, posted, window, fireTimeout: () => timeout?.(), fireAssetError: () => onError?.({ target: { tagName: 'SCRIPT' } }) };
+	return {
+		root,
+		posted,
+		window,
+		fireTimeout: () => timeout?.(),
+		fireAssetError: () => listeners.error?.({ target: { tagName: 'SCRIPT' } }),
+		fireChunkError: () => listeners['vite:preloadError']?.({}),
+	};
 }
 
 describe('shell boot watchdog', () => {
@@ -49,6 +56,14 @@ describe('shell boot watchdog', () => {
 		run.fireTimeout();
 		expect(run.root.innerHTML).toBe('<div>app</div>');
 		expect(run.posted).toEqual([]);
+	});
+
+	// A tab left open across an upgrade: the next lazy route's chunk 404s after boot.
+	it('tells the host about a missing lazy chunk after boot, leaving the UI in place', () => {
+		const run = boot({ rendered: true, bootedFlag: true });
+		run.fireChunkError();
+		expect(run.root.innerHTML).toBe('<div>app</div>');
+		expect(run.posted).toEqual([{ method: 'ui/asset-load-failed' }]);
 	});
 
 	it('still fails fast on an asset error before anything rendered', () => {
