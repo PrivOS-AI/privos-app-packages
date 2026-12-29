@@ -1,0 +1,24 @@
+name: connectors
+
+# Offline checks for connector packages: manifest rules (validate.mjs) and unit tests.
+# Live L1/L2 self-tests need credentials and run by hand (see connectors/_tools/README.md).
+
+on:
+  push:
+    paths: ['connectors/**', '.github/workflows/connectors.yml']
+  pull_request:
+    paths: ['connectors/**', '.github/workflows/connectors.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22.23.4'
+      - run: node connectors/_tools/validate.mjs
+      - run: node --test connectors/_tools/validate.test.mjs connectors/http-rest/webhook/verify.test.mjs

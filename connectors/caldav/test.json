@@ -1,0 +1,13 @@
+{
+  "credentialEnv": "CALDAV_TEST_PASSWORD",
+  "note": "Target is a throwaway local Radicale container on 127.0.0.1:5232 with calendar /caltest/work/ created by MKCALENDAR.",
+  "vars": { "calendarUrl": "http://127.0.0.1:5232/caltest/work/" },
+  "targets": [
+    {
+      "label": "radicale-local",
+      "config": { "baseUrl": "http://127.0.0.1:5232/", "username": "caltest", "access": "everything" },
+      "read": { "tool": "list_events", "args": { "calendarUrl": "{calendarUrl}", "start": "2026-12-01T00:00:00Z", "end": "2027-01-31T00:00:00Z" } },
+      "write": { "tool": "create_event", "args": { "calendarUrl": "{calendarUrl}", "summary": "privos connector self-test (caldav, wave 1 lot 1)", "start": "2026-12-30T09:00:00Z", "end": "2026-12-30T09:30:00Z" } }
+    }
+  ]
+}

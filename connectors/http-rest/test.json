@@ -1,0 +1,17 @@
+{
+  "credentialEnv": "GITHUB_TOKEN",
+  "note": "Generic REST probe uses GitHub REST as the stand-in API; write only comments on PrivOS-AI/connector-sandbox#1.",
+  "vars": { "repoPath": "/repos/PrivOS-AI/connector-sandbox" },
+  "targets": [
+    {
+      "label": "github-rest-via-relay",
+      "via": "relay",
+      "baseUrl": "https://api.github.com/",
+      "pathPrefix": "/repos/PrivOS-AI/connector-sandbox/",
+      "headers": { "user-agent": "privos-connector-selftest", "x-github-api-version": "2022-11-28" },
+      "read": { "tool": "http_get", "args": { "path": "{repoPath}/issues?state=all&per_page=5" } },
+      "write": { "tool": "http_post", "args": { "path": "{repoPath}/issues/1/comments", "body": { "body": "privos connector self-test (http-rest via vault relay, wave 1 lot 1)" } } },
+      "checks": [{ "label": "webhook HMAC verifier unit tests", "command": "node", "args": ["--test", "webhook/verify.test.mjs"] }]
+    }
+  ]
+}

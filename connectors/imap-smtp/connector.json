@@ -1,0 +1,82 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.imap-smtp",
+  "name": "Email (IMAP / SMTP)",
+  "vendor": "Any IMAP / SMTP mail server",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search, read, file, draft and send email in any IMAP mailbox, sending through the account's SMTP server.",
+  "scope": ["room"],
+  "auth": {
+    "type": "password",
+    "secureForm": [
+      { "key": "password", "label": "Mailbox password (use an app password where the provider offers one)", "secret": true }
+    ],
+    "install": [
+      { "key": "imapHost", "label": "IMAP host", "required": true },
+      { "key": "imapPort", "label": "IMAP port (993 = TLS)", "required": false },
+      { "key": "username", "label": "Mailbox username (usually the address)", "required": true },
+      { "key": "smtpHost", "label": "SMTP host (empty = no sending)", "required": false },
+      { "key": "smtpPort", "label": "SMTP port (465 = TLS, 587 = STARTTLS)", "required": false },
+      { "key": "access", "label": "Access level: read-only, no-send or everything", "required": true }
+    ]
+  },
+  "runtime": {
+    "kind": "stdio-mcp",
+    "credentialDelivery": "vault.env",
+    "package": {
+      "registry": "npm",
+      "name": "imap-mcp",
+      "version": "5.0.2",
+      "sha256": "f5dec62a34b58484aff129fad7f3685ddfde3f16a30e2665d98e8de0aef8645f",
+      "license": "MIT OR Apache-2.0",
+      "licenseFiles": ["LICENSE-MIT", "LICENSE-APACHE"],
+      "source": "https://github.com/langmail/imap-mcp",
+      "command": "imap-mcp",
+      "args": []
+    },
+    "env": {
+      "IMAP_HOST": "{imapHost}",
+      "IMAP_PORT": "{imapPort}",
+      "IMAP_USE_SSL": "{imapUseSsl}",
+      "IMAP_USERNAME": "{username}",
+      "IMAP_PASSWORD": "{secret}",
+      "SMTP_HOST": "{smtpHost}",
+      "SMTP_PORT": "{smtpPort}",
+      "SMTP_USE_SSL": "{smtpUseSsl}",
+      "MCP_ACCESS": "{access}"
+    },
+    "wraps": { "package": "imap-mcp", "version": "5.0.2", "license": "MIT OR Apache-2.0" },
+    "hosting": "room-sandbox"
+  },
+  "tools": [
+    { "name": "search_emails", "access": "read" },
+    { "name": "get_email", "access": "read" },
+    { "name": "preview_email", "access": "read" },
+    { "name": "get_thread", "access": "read" },
+    { "name": "list_drafts", "access": "read" },
+    { "name": "get_draft", "access": "read" },
+    { "name": "download_attachment", "access": "read" },
+    { "name": "download_email", "access": "read" },
+    { "name": "create_draft", "access": "write", "confirm": true },
+    { "name": "update_draft", "access": "write", "confirm": true },
+    { "name": "delete_draft", "access": "write", "confirm": true },
+    { "name": "upload_attachments", "access": "write", "confirm": true },
+    { "name": "mark_emails", "access": "write", "confirm": true },
+    { "name": "archive_emails", "access": "write", "confirm": true },
+    { "name": "move_emails", "access": "write", "confirm": true },
+    { "name": "trash_emails", "access": "write", "confirm": true },
+    { "name": "unsubscribe_from_list", "access": "write", "confirm": true },
+    { "name": "send_draft", "access": "write", "confirm": true },
+    { "name": "reply_to_message", "access": "write", "confirm": true },
+    { "name": "forward_message", "access": "write", "confirm": true }
+  ],
+  "test": { "read": "search_emails", "write": "reply_to_message" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "Delete the app password in the mail provider's security settings (e.g. Google Account > Security > App passwords)."
+  }
+}

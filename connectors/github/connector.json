@@ -1,0 +1,57 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.github",
+  "name": "GitHub",
+  "vendor": "GitHub",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read and triage GitHub issues and repositories from a room agent through GitHub's hosted MCP server.",
+  "scope": ["workspace", "room"],
+  "auth": {
+    "type": "pat",
+    "alternatives": ["oauth2"],
+    "hosts": [{ "host": "api.githubcopilot.com", "pathPrefix": "/mcp/", "methods": ["GET", "POST", "DELETE"] }],
+    "inject": { "header": "Authorization", "template": "Bearer {secret}" },
+    "secureForm": [{ "key": "token", "label": "Fine-grained PAT (Issues: read/write, Metadata: read)", "secret": true }],
+    "oauth2": {
+      "authorizeUrl": "https://github.com/login/oauth/authorize",
+      "tokenUrl": "https://github.com/login/oauth/access_token",
+      "pkce": true,
+      "scopes": { "read": ["repo"], "write": ["repo"] },
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://api.githubcopilot.com/mcp/",
+    "headers": { "X-MCP-Toolsets": "issues,repos" },
+    "wraps": { "package": "github/github-mcp-server", "version": "2.4.2", "license": "MIT" },
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    { "name": "list_issues", "access": "read" },
+    { "name": "issue_read", "access": "read" },
+    { "name": "search_issues", "access": "read" },
+    { "name": "issue_write", "access": "write", "confirm": true },
+    { "name": "add_issue_comment", "access": "write", "confirm": true }
+  ],
+  "events": [
+    {
+      "source": "github-webhook",
+      "verify": { "type": "hmac-sha256", "header": "X-Hub-Signature-256", "prefix": "sha256=" },
+      "events": ["issues", "issue_comment", "pull_request"],
+      "target": "room"
+    }
+  ],
+  "test": { "read": "list_issues", "write": "add_issue_comment" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "deleteWebhook": true,
+    "vendorRevokeUrl": "https://github.com/settings/applications"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.mcp-url",
+  "name": "Any MCP server (URL)",
+  "vendor": "Customer-provided",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Connect a room agent to any Streamable-HTTP or SSE MCP server URL, with its credential held in the PrivOS vault.",
+  "scope": ["workspace", "room"],
+  "auth": {
+    "type": "bearer",
+    "alternatives": ["header", "oauth2"],
+    "hostsFromInstall": true,
+    "hosts": [],
+    "inject": [
+      { "header": "Authorization", "template": "Bearer {secret}" },
+      { "header": "X-Api-Key", "template": "{secret}" }
+    ],
+    "install": [
+      { "key": "url", "label": "MCP server URL (https://.../mcp or .../sse)", "required": true },
+      { "key": "transport", "label": "streamable-http (default) or sse", "required": false },
+      { "key": "inject", "label": "Auth: Bearer token, a custom header name, or OAuth 2.1", "required": true }
+    ],
+    "secureForm": [{ "key": "secret", "label": "Token or API key for this MCP server", "secret": true }],
+    "oauth2": {
+      "discovery": "rfc9728",
+      "discoveryNote": "Read WWW-Authenticate resource_metadata from a 401 on initialize, else /.well-known/oauth-protected-resource; then the authorization server's /.well-known/oauth-authorization-server.",
+      "pkce": true,
+      "byoClient": true,
+      "dynamicClientRegistration": false,
+      "scopes": { "read": ["from protected-resource metadata scopes_supported"], "write": ["from protected-resource metadata scopes_supported"] },
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "transports": ["streamable-http", "sse"],
+    "url": "{install.url}",
+    "hosting": "customer-hosted"
+  },
+  "toolsFromServer": { "defaultAccess": "write", "confirmWrites": true, "readOnlyHintMeansRead": true },
+  "tools": [],
+  "test": {},
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "Revoke the token or OAuth grant in the MCP server operator's console."
+  }
+}

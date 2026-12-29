@@ -1,0 +1,44 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.n8n",
+  "name": "n8n (your own instance)",
+  "vendor": "n8n (customer-operated instance)",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Let a room agent find, inspect, publish and run workflows on the customer's own n8n instance through that instance's built-in MCP server.",
+  "scope": ["workspace", "room"],
+  "auth": {
+    "type": "bearer",
+    "hostsFromInstall": true,
+    "hosts": [],
+    "inject": { "header": "Authorization", "template": "Bearer {secret}" },
+    "install": [
+      { "key": "url", "label": "Instance MCP server URL, e.g. https://n8n.example.com/mcp-server/http", "required": true }
+    ],
+    "secureForm": [{ "key": "token", "label": "n8n instance MCP access token (Settings > Instance-level MCP)", "secret": true }]
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "{install.url}",
+    "hosting": "customer-hosted",
+    "note": "Client only. PrivOS bundles no n8n code, nodes, texts or icons; it talks to the customer's own instance."
+  },
+  "tools": [
+    { "name": "search_workflows", "access": "read" },
+    { "name": "get_workflow_details", "access": "read" },
+    { "name": "search_workflow_executions", "access": "read" },
+    { "name": "get_workflow_execution", "access": "read" },
+    { "name": "execute_workflow", "access": "write", "confirm": true },
+    { "name": "publish_workflow", "access": "write", "confirm": true },
+    { "name": "unpublish_workflow", "access": "write", "confirm": true }
+  ],
+  "test": { "read": "search_workflows", "write": "execute_workflow" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "In the n8n instance: Settings > Instance-level MCP > rotate the access token (or disable instance MCP)."
+  }
+}
