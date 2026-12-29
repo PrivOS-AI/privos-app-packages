@@ -1,0 +1,104 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.zoom",
+  "name": "Zoom",
+  "vendor": "Zoom",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search, create and update Zoom meetings and read recordings from a room agent through Zoom's hosted Meetings MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "mcp.zoom.us",
+        "pathPrefix": "/mcp/meeting/",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://zoom.us/oauth/authorize",
+      "tokenUrl": "https://zoom.us/oauth/token",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "meeting:read:search",
+          "meeting:read:assets",
+          "cloud_recording:read:list_user_recordings",
+          "cloud_recording:read:content"
+        ],
+        "write": [
+          "meeting:write:meeting",
+          "meeting:update:meeting",
+          "meeting:delete:meeting"
+        ]
+      },
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.zoom.us/mcp/meeting/streamable",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "search_meetings",
+      "access": "read"
+    },
+    {
+      "name": "get_meeting_assets",
+      "access": "read"
+    },
+    {
+      "name": "recordings_list",
+      "access": "read"
+    },
+    {
+      "name": "get_recording_resource",
+      "access": "read"
+    },
+    {
+      "name": "meeting_create",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "meeting_update",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "meeting_delete",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "search_meetings",
+    "write": "meeting_create"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://marketplace.zoom.us/user/installed"
+  }
+}

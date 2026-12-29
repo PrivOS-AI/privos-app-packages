@@ -1,0 +1,148 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.gmail",
+  "name": "Gmail",
+  "vendor": "Google",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search, read and draft Gmail messages from a room agent through Google's hosted Gmail MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "gmailmcp.googleapis.com",
+        "pathPrefix": "/mcp/v1",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "https://www.googleapis.com/auth/gmail.readonly"
+        ],
+        "write": [
+          "https://www.googleapis.com/auth/gmail.compose",
+          "https://www.googleapis.com/auth/gmail.modify"
+        ]
+      },
+      "extraAuthorizeParams": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "clientType": "Web application, internal user type",
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://gmailmcp.googleapis.com/mcp/v1",
+    "hosting": "vendor-hosted",
+    "terms": [
+      "https://developers.google.com/terms",
+      "https://workspace.google.com/terms/ai-tools",
+      "https://developers.google.com/terms/api-services-user-data-policy"
+    ]
+  },
+  "tools": [
+    {
+      "name": "search_threads",
+      "access": "read"
+    },
+    {
+      "name": "get_thread",
+      "access": "read"
+    },
+    {
+      "name": "get_message",
+      "access": "read"
+    },
+    {
+      "name": "list_labels",
+      "access": "read"
+    },
+    {
+      "name": "list_drafts",
+      "access": "read"
+    },
+    {
+      "name": "get_draft",
+      "access": "read"
+    },
+    {
+      "name": "create_draft",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update_draft",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "send_message",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "reply",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "forward",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "label_thread",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "unlabel_thread",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "label_message",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "unlabel_message",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "search_threads",
+    "write": "create_draft"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myaccount.google.com/permissions"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.hubspot",
+  "name": "HubSpot",
+  "vendor": "HubSpot",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search and update HubSpot CRM records from a room agent through HubSpot's hosted MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "mcp.hubspot.com",
+        "pathPrefix": "/",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://mcp.hubspot.com/oauth/authorize/user",
+      "tokenUrl": "https://mcp.hubspot.com/oauth/v3/token",
+      "pkce": true,
+      "scopes": {
+        "read": [],
+        "write": []
+      },
+      "scopesNote": "HubSpot derives scopes from the server tools and the installing user's permissions; none are requested explicitly.",
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.hubspot.com",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "search_crm_objects",
+      "access": "read"
+    },
+    {
+      "name": "get_crm_objects",
+      "access": "read"
+    },
+    {
+      "name": "search_owners",
+      "access": "read"
+    },
+    {
+      "name": "manage_crm_objects",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "search_crm_objects",
+    "write": "manage_crm_objects"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "The user uninstalls the MCP connector from their HubSpot account (Connected apps); a Super Admin can uninstall it for specific users."
+  }
+}

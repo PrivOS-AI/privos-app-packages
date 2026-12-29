@@ -1,0 +1,34 @@
+{
+  "credentialEnv": "GHL_PRIVATE_INTEGRATION_TOKEN",
+  "note": "PIT on a test sub-account; write creates one test contact. Tool names are confirmed by tools/list at L2.",
+  "vars": {
+    "locationId": "SET-ME",
+    "contactId": "SET-ME"
+  },
+  "targets": [
+    {
+      "label": "ghl-mcp-via-relay",
+      "via": "relay",
+      "headers": {
+        "locationId": "{locationId}"
+      },
+      "expectTools": [
+        "contacts_get-contact",
+        "contacts_create-contact"
+      ],
+      "read": {
+        "tool": "contacts_get-contact",
+        "args": {
+          "contactId": "{contactId}"
+        }
+      },
+      "write": {
+        "tool": "contacts_create-contact",
+        "args": {
+          "firstName": "privos self-test",
+          "email": "privos-selftest@example.test"
+        }
+      }
+    }
+  ]
+}

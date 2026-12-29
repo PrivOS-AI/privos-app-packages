@@ -1,0 +1,26 @@
+{
+  "credentialEnv": "SLACK_USER_TOKEN",
+  "note": "User token from the customer's internal app built from slack-app-manifest.yaml; write creates a draft only. Tool names are checked against tools/list at L2.",
+  "vars": {
+    "testChannel": "SET-ME"
+  },
+  "targets": [
+    {
+      "label": "slack-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "slack_search_public",
+        "args": {
+          "query": "privos"
+        }
+      },
+      "write": {
+        "tool": "slack_send_message_draft",
+        "args": {
+          "channel_id": "{testChannel}",
+          "message": "privos connector self-test (slack, wave 1 lot 2)"
+        }
+      }
+    }
+  ]
+}

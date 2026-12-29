@@ -1,0 +1,93 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.asana",
+  "name": "Asana",
+  "vendor": "Asana",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read, create and comment on Asana tasks from a room agent through Asana's hosted MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "mcp.asana.com",
+        "pathPrefix": "/v2/mcp",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://app.asana.com/-/oauth_authorize",
+      "tokenUrl": "https://app.asana.com/-/oauth_token",
+      "revokeUrl": "https://app.asana.com/-/oauth_revoke",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "default"
+        ],
+        "write": [
+          "default"
+        ]
+      },
+      "scopesNote": "Asana MCP accepts only \"default\" (or no scope); there is no read/write split.",
+      "resource": "https://mcp.asana.com/v2/mcp",
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.asana.com/v2/mcp",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "get_tasks",
+      "access": "read"
+    },
+    {
+      "name": "get_task",
+      "access": "read"
+    },
+    {
+      "name": "search_tasks",
+      "access": "read"
+    },
+    {
+      "name": "create_tasks",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "add_comment",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "search_tasks",
+    "write": "add_comment"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://app.asana.com/0/my-apps"
+  }
+}

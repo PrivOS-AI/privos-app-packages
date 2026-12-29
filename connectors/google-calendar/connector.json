@@ -1,0 +1,120 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.google-calendar",
+  "name": "Google Calendar",
+  "vendor": "Google",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read and schedule Google Calendar events from a room agent through Google's hosted Calendar MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "calendarmcp.googleapis.com",
+        "pathPrefix": "/mcp/v1",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+          "https://www.googleapis.com/auth/calendar.events.readonly",
+          "https://www.googleapis.com/auth/calendar.events.freebusy"
+        ],
+        "write": [
+          "https://www.googleapis.com/auth/calendar.events"
+        ]
+      },
+      "extraAuthorizeParams": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "clientType": "Web application, internal user type",
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://calendarmcp.googleapis.com/mcp/v1",
+    "hosting": "vendor-hosted",
+    "terms": [
+      "https://developers.google.com/terms",
+      "https://workspace.google.com/terms/ai-tools",
+      "https://developers.google.com/terms/api-services-user-data-policy"
+    ]
+  },
+  "tools": [
+    {
+      "name": "list_calendars",
+      "access": "read"
+    },
+    {
+      "name": "list_events",
+      "access": "read"
+    },
+    {
+      "name": "search_events",
+      "access": "read"
+    },
+    {
+      "name": "get_event",
+      "access": "read"
+    },
+    {
+      "name": "suggest_time",
+      "access": "read"
+    },
+    {
+      "name": "create_event",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update_event",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "delete_event",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "respond_to_event",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "list_events",
+    "write": "create_event"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myaccount.google.com/permissions"
+  }
+}

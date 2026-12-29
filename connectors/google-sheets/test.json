@@ -1,0 +1,32 @@
+{
+  "credentialEnv": "GOOGLE_OAUTH_ACCESS_TOKEN",
+  "note": "User access token from the customer's own internal OAuth client; write test acts only on the scratch file or doc named in vars.",
+  "vars": {
+    "testSpreadsheetId": "SET-ME"
+  },
+  "targets": [
+    {
+      "label": "google-sheets-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "get_values",
+        "args": {
+          "spreadsheetId": "{testSpreadsheetId}",
+          "range": "A1:C5"
+        }
+      },
+      "write": {
+        "tool": "append_values",
+        "args": {
+          "spreadsheetId": "{testSpreadsheetId}",
+          "range": "A1",
+          "values": [
+            [
+              "privos connector self-test (google-sheets, wave 1 lot 2)"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

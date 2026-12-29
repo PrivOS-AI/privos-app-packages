@@ -1,0 +1,32 @@
+{
+  "credentialEnv": "AIRTABLE_PAT",
+  "note": "PAT scoped to one scratch base; write creates one record in the scratch table.",
+  "vars": {
+    "baseId": "SET-ME",
+    "tableId": "SET-ME"
+  },
+  "targets": [
+    {
+      "label": "airtable-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "list_bases",
+        "args": {}
+      },
+      "write": {
+        "tool": "create_records_for_table",
+        "args": {
+          "baseId": "{baseId}",
+          "tableId": "{tableId}",
+          "records": [
+            {
+              "fields": {
+                "Name": "privos connector self-test (airtable, wave 1 lot 2)"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

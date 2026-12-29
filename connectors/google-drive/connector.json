@@ -1,0 +1,144 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.google-drive",
+  "name": "Google Drive",
+  "vendor": "Google",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search, read and create Google Drive files from a room agent through Google's hosted Drive MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "drivemcp.googleapis.com",
+        "pathPrefix": "/mcp/v1",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        "write": [
+          "https://www.googleapis.com/auth/drive.file"
+        ]
+      },
+      "extraAuthorizeParams": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "clientType": "Web application, internal user type",
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://drivemcp.googleapis.com/mcp/v1",
+    "hosting": "vendor-hosted",
+    "terms": [
+      "https://developers.google.com/terms",
+      "https://workspace.google.com/terms/ai-tools",
+      "https://developers.google.com/terms/api-services-user-data-policy"
+    ]
+  },
+  "tools": [
+    {
+      "name": "search_files",
+      "access": "read"
+    },
+    {
+      "name": "list_recent_files",
+      "access": "read"
+    },
+    {
+      "name": "get_file_metadata",
+      "access": "read"
+    },
+    {
+      "name": "get_file_permissions",
+      "access": "read"
+    },
+    {
+      "name": "read_file_content",
+      "access": "read"
+    },
+    {
+      "name": "download_file_content",
+      "access": "read"
+    },
+    {
+      "name": "list_file_revisions",
+      "access": "read"
+    },
+    {
+      "name": "list_shared_drives",
+      "access": "read"
+    },
+    {
+      "name": "get_shared_drive_metadata",
+      "access": "read"
+    },
+    {
+      "name": "create_file",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "copy_file",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update_file",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "upload_file_revision",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "add_comment_reply",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "resolve_comment_thread",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "search_files",
+    "write": "create_file"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myaccount.google.com/permissions"
+  }
+}

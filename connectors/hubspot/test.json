@@ -1,0 +1,29 @@
+{
+  "credentialEnv": "HUBSPOT_MCP_ACCESS_TOKEN",
+  "note": "User access token from the customer's own HubSpot MCP connector on a test portal; write creates one test contact. Argument shapes are checked at L2.",
+  "targets": [
+    {
+      "label": "hubspot-mcp-via-relay",
+      "via": "relay",
+      "pathPrefix": "/",
+      "read": {
+        "tool": "search_crm_objects",
+        "args": {
+          "objectType": "contacts",
+          "limit": 5
+        }
+      },
+      "write": {
+        "tool": "manage_crm_objects",
+        "args": {
+          "objectType": "contacts",
+          "operation": "create",
+          "properties": {
+            "email": "privos-selftest@example.test",
+            "firstname": "privos self-test"
+          }
+        }
+      }
+    }
+  ]
+}

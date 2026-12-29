@@ -1,0 +1,111 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.gohighlevel",
+  "name": "GoHighLevel",
+  "vendor": "HighLevel (LeadConnector)",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read and update HighLevel contacts, conversations and opportunities from a room agent through HighLevel's hosted MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "bearer",
+    "alternatives": [
+      "oauth2"
+    ],
+    "hosts": [
+      {
+        "host": "services.leadconnectorhq.com",
+        "pathPrefix": "/mcp/",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "install": [
+      {
+        "key": "locationId",
+        "label": "Sub-account (location) ID",
+        "required": true
+      }
+    ],
+    "secureForm": [
+      {
+        "key": "token",
+        "label": "Private Integration Token (sub-account, least scopes)",
+        "secret": true
+      }
+    ],
+    "oauth2": {
+      "authorizeUrl": "https://marketplace.gohighlevel.com/oauth/chooselocation",
+      "tokenUrl": "https://services.leadconnectorhq.com/oauth/token",
+      "pkce": false,
+      "pkceUnsupported": true,
+      "pkceNote": "PKCE is not documented for HighLevel marketplace apps; the client secret stays server-side in the Hub broker.",
+      "scopes": {
+        "read": [
+          "contacts.readonly",
+          "conversations.readonly",
+          "opportunities.readonly",
+          "calendars.readonly",
+          "locations.readonly"
+        ],
+        "write": [
+          "contacts.write",
+          "conversations.write",
+          "conversations/message.write",
+          "opportunities.write",
+          "calendars/events.write"
+        ]
+      },
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://services.leadconnectorhq.com/mcp/",
+    "headers": {
+      "locationId": "{install.locationId}"
+    },
+    "hosting": "vendor-hosted"
+  },
+  "toolsFromServer": {
+    "defaultAccess": "write",
+    "confirmWrites": true
+  },
+  "tools": [
+    {
+      "name": "contacts_get-contact",
+      "access": "read"
+    },
+    {
+      "name": "contacts_create-contact",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "contacts_get-contact",
+    "write": "contacts_create-contact"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "Sub-account Settings > Private Integrations > delete the token; a marketplace app is uninstalled from the sub-account Integrations page."
+  }
+}
