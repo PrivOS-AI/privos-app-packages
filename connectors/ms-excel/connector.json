@@ -1,0 +1,137 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.ms-excel",
+  "name": "Microsoft Excel 365",
+  "vendor": "Microsoft",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Find Excel workbooks in OneDrive or SharePoint, read worksheets, ranges and tables, and update ranges or add and update table rows, with the user's own Microsoft 365 sign-in.",
+  "scope": [
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "install": [
+      {
+        "key": "tenantId",
+        "label": "Microsoft Entra tenant ID (Directory ID of your single-tenant app registration)",
+        "required": true
+      },
+      {
+        "key": "readOnly",
+        "label": "Read-only: \"true\" hides every write tool; request only the read scopes",
+        "required": false
+      }
+    ],
+    "oauth2": {
+      "authorizeUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token",
+      "pkce": true,
+      "byoClient": true,
+      "clientType": "single-tenant",
+      "redirectUri": "https://{workspace}/api/v1/connectors.oauth.callback/ms-excel",
+      "baseScopes": [
+        "openid",
+        "offline_access",
+        "User.Read"
+      ],
+      "scopes": {
+        "read": [
+          "Files.ReadWrite"
+        ],
+        "write": [
+          "Files.ReadWrite"
+        ]
+      },
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "stdio-mcp",
+    "credentialDelivery": "vault.env",
+    "tokenRefresh": "The wrapped server takes a ready access token (BYOT) and never refreshes it. The Hub OAuth broker refreshes it with the stored refresh token and rotates the vault binding; the vault env file is re-read on MCP reconnect.",
+    "package": {
+      "registry": "npm",
+      "name": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "sha256": "7b1f43745e0c17ce0e23c0a607af45f08ea069d4844b709bf8491da151ffc1a1",
+      "license": "MIT",
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "source": "https://github.com/Softeria/ms-365-mcp-server",
+      "command": "ms-365-mcp-server",
+      "args": [
+        "--org-mode",
+        "--enabled-tools",
+        "^(search-onedrive-files|list-excel-worksheets|get-excel-range|get-excel-used-range|list-excel-tables|list-excel-table-rows|update-excel-range|add-excel-table-rows|update-excel-table-row)$"
+      ]
+    },
+    "env": {
+      "MS365_MCP_OAUTH_TOKEN": "{secret}",
+      "READ_ONLY": "{readOnly}"
+    },
+    "wraps": {
+      "package": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "license": "MIT"
+    },
+    "hosting": "room-sandbox"
+  },
+  "tools": [
+    {
+      "name": "search-onedrive-files",
+      "access": "read"
+    },
+    {
+      "name": "list-excel-worksheets",
+      "access": "read"
+    },
+    {
+      "name": "get-excel-range",
+      "access": "read"
+    },
+    {
+      "name": "get-excel-used-range",
+      "access": "read"
+    },
+    {
+      "name": "list-excel-tables",
+      "access": "read"
+    },
+    {
+      "name": "list-excel-table-rows",
+      "access": "read"
+    },
+    {
+      "name": "update-excel-range",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "add-excel-table-rows",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update-excel-table-row",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "list-excel-worksheets",
+    "write": "update-excel-range"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myapps.microsoft.com/",
+    "vendorRevokeNote": "Users remove the app at https://myapps.microsoft.com/. Admins revoke consent in the Entra admin center > Enterprise applications > <your app> > Permissions, or delete the app registration."
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.ms-teams",
+  "name": "Microsoft Teams",
+  "vendor": "Microsoft",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read Teams chats and channel messages and send chat or channel messages, with the user's own Microsoft 365 sign-in.",
+  "scope": [
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "install": [
+      {
+        "key": "tenantId",
+        "label": "Microsoft Entra tenant ID (Directory ID of your single-tenant app registration)",
+        "required": true
+      },
+      {
+        "key": "readOnly",
+        "label": "Read-only: \"true\" hides every write tool; request only the read scopes",
+        "required": false
+      }
+    ],
+    "oauth2": {
+      "authorizeUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token",
+      "pkce": true,
+      "byoClient": true,
+      "clientType": "single-tenant",
+      "redirectUri": "https://{workspace}/api/v1/connectors.oauth.callback/ms-teams",
+      "baseScopes": [
+        "openid",
+        "offline_access",
+        "User.Read"
+      ],
+      "scopes": {
+        "read": [
+          "Chat.Read",
+          "Team.ReadBasic.All",
+          "Channel.ReadBasic.All",
+          "ChannelMessage.Read.All"
+        ],
+        "write": [
+          "ChatMessage.Send",
+          "ChannelMessage.Send"
+        ]
+      },
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "stdio-mcp",
+    "credentialDelivery": "vault.env",
+    "tokenRefresh": "The wrapped server takes a ready access token (BYOT) and never refreshes it. The Hub OAuth broker refreshes it with the stored refresh token and rotates the vault binding; the vault env file is re-read on MCP reconnect.",
+    "package": {
+      "registry": "npm",
+      "name": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "sha256": "7b1f43745e0c17ce0e23c0a607af45f08ea069d4844b709bf8491da151ffc1a1",
+      "license": "MIT",
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "source": "https://github.com/Softeria/ms-365-mcp-server",
+      "command": "ms-365-mcp-server",
+      "args": [
+        "--org-mode",
+        "--enabled-tools",
+        "^(list-chats|list-chat-messages|get-chat-message|list-joined-teams|list-team-channels|list-channel-messages|list-channel-message-replies|send-chat-message|send-channel-message|reply-to-channel-message)$"
+      ]
+    },
+    "env": {
+      "MS365_MCP_OAUTH_TOKEN": "{secret}",
+      "READ_ONLY": "{readOnly}"
+    },
+    "wraps": {
+      "package": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "license": "MIT"
+    },
+    "hosting": "room-sandbox"
+  },
+  "tools": [
+    {
+      "name": "list-chats",
+      "access": "read"
+    },
+    {
+      "name": "list-chat-messages",
+      "access": "read"
+    },
+    {
+      "name": "get-chat-message",
+      "access": "read"
+    },
+    {
+      "name": "list-joined-teams",
+      "access": "read"
+    },
+    {
+      "name": "list-team-channels",
+      "access": "read"
+    },
+    {
+      "name": "list-channel-messages",
+      "access": "read"
+    },
+    {
+      "name": "list-channel-message-replies",
+      "access": "read"
+    },
+    {
+      "name": "send-chat-message",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "send-channel-message",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "reply-to-channel-message",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "list-chats",
+    "write": "send-chat-message"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myapps.microsoft.com/",
+    "vendorRevokeNote": "Users remove the app at https://myapps.microsoft.com/. Admins revoke consent in the Entra admin center > Enterprise applications > <your app> > Permissions, or delete the app registration."
+  }
+}
