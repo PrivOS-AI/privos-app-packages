@@ -177,17 +177,27 @@ async function l1RemoteMcp(url, headers = {}) {
   const www = res.headers.get('www-authenticate');
   ev.push(`initialize without credential: HTTP ${res.status}${www ? ` WWW-Authenticate: ${www.slice(0, 200)}` : ''}`);
   if (res.status === 200) return { ok: true, ev };
-  if (res.status !== 401 || !www) return { ok: false, ev };
-  // OAuth 2.1 protected-resource metadata (RFC 9728), when advertised.
-  const meta = www.match(/resource_metadata="([^"]+)"/)?.[1] ?? new URL('/.well-known/oauth-protected-resource', url).href;
-  try {
-    const m = await fetch(meta, { signal: AbortSignal.timeout(15_000) });
-    if (m.ok) {
-      const j = await m.json();
-      ev.push(`protected-resource metadata ${meta}: authorization_servers=${JSON.stringify(j.authorization_servers ?? [])} scopes=${(j.scopes_supported ?? []).length}`);
-    } else ev.push(`protected-resource metadata ${meta}: HTTP ${m.status}`);
-  } catch (e) { ev.push(`protected-resource metadata unreachable: ${e.message}`); }
-  return { ok: true, ev };
+  if (res.status !== 401) return { ok: false, ev };
+  // OAuth 2.1 protected-resource metadata (RFC 9728). Without a resource_metadata hint, try the
+  // path-inserted well-known URI (RFC 9728 section 3.1) first, then the host root.
+  const u = new URL(url);
+  const hinted = www?.match(/resource_metadata="([^"]+)"/)?.[1];
+  const candidates = hinted ? [hinted] : [`${u.origin}/.well-known/oauth-protected-resource${u.pathname.replace(/\/$/, '')}`, `${u.origin}/.well-known/oauth-protected-resource`];
+  let found = false;
+  for (const meta of candidates) {
+    try {
+      const m = await fetch(meta, { signal: AbortSignal.timeout(15_000) });
+      if (m.ok) {
+        const j = await m.json();
+        found = Array.isArray(j.authorization_servers) && j.authorization_servers.length > 0;
+        ev.push(`protected-resource metadata ${meta}: authorization_servers=${JSON.stringify(j.authorization_servers ?? [])} scopes=${(j.scopes_supported ?? []).length}`);
+        break;
+      }
+      ev.push(`protected-resource metadata ${meta}: HTTP ${m.status}`);
+    } catch (e) { ev.push(`protected-resource metadata unreachable: ${e.message}`); }
+  }
+  // A 401 without WWW-Authenticate still proves a live OAuth resource when RFC 9728 metadata exists.
+  return { ok: Boolean(www) || found, ev };
 }
 
 async function l1Http(baseUrl) {
