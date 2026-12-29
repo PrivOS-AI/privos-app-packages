@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: '22.23.4'
       - run: node connectors/_tools/validate.mjs
-      - run: node --test connectors/_tools/validate.test.mjs connectors/http-rest/webhook/verify.test.mjs
+      - run: node --test connectors/_tools/validate.test.mjs connectors/http-rest/webhook/verify.test.mjs connectors/shopify/server/shopify.test.mjs connectors/shopify/webhook/verify.test.mjs connectors/telegram/webhook/verify.test.mjs

@@ -1,0 +1,21 @@
+{
+  "credentialEnv": "SHOPIFY_TEST_CLIENT_SECRET",
+  "note": "L2 needs a customer development or test store, a Dev Dashboard app of the same organisation installed on it with read_products, read_orders and write_products, its client secret in SHOPIFY_TEST_CLIENT_SECRET, and a throwaway test product (testProductId). The write test renames that product.",
+  "vars": {
+    "testShop": "REPLACE-with-your-test-store.myshopify.com",
+    "testClientId": "REPLACE-with-the-dev-dashboard-client-id",
+    "testProductId": "REPLACE-with-gid://shopify/Product/<n>"
+  },
+  "targets": [
+    {
+      "label": "shopify-admin-graphql-stdio",
+      "config": { "shop": "{testShop}", "clientId": "{testClientId}" },
+      "read": { "tool": "list_products", "args": { "first": 5 } },
+      "write": { "tool": "update_product", "args": { "id": "{testProductId}", "title": "privos connector self-test (shopify, wave 1 lot 3)" } },
+      "checks": [
+        { "label": "server unit tests", "command": "node", "args": ["--test", "server/shopify.test.mjs"] },
+        { "label": "webhook HMAC (lot-1 verifier, Shopify base64)", "command": "node", "args": ["--test", "webhook/verify.test.mjs"] }
+      ]
+    }
+  ]
+}

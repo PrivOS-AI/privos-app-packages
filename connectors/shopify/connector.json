@@ -1,0 +1,70 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.shopify",
+  "name": "Shopify",
+  "vendor": "Shopify",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Let a room agent read the store's products and recent orders and create or update products in the customer's own Shopify store, and receive signed Shopify webhooks in the room.",
+  "scope": ["workspace", "room"],
+  "auth": {
+    "type": "api_key",
+    "grant": "client_credentials",
+    "grantNote": "Since 2026-01-01 a merchant can no longer create a custom app in the store admin. The current path is an app in the Shopify Dev Dashboard owned by the same organisation as the store; the server exchanges its client ID and secret for a 24-hour Admin API token (POST https://<shop>/admin/oauth/access_token, grant_type=client_credentials) and mints a new one before expiry. A legacy custom app made in the admin before 2026 still works: leave Client ID empty and paste its Admin API access token instead.",
+    "install": [
+      { "key": "shop", "label": "Store domain (<name>.myshopify.com)", "required": true },
+      { "key": "clientId", "label": "Dev Dashboard app Client ID (empty for a legacy admin-created custom app)", "required": false },
+      { "key": "apiVersion", "label": "Admin API version (default 2026-10)", "required": false }
+    ],
+    "secureForm": [{ "key": "clientSecret", "label": "Dev Dashboard app Client secret (or the legacy Admin API access token)", "secret": true }],
+    "scopes": { "read": ["read_products", "read_orders"], "write": ["write_products"] }
+  },
+  "runtime": {
+    "kind": "stdio-mcp",
+    "credentialDelivery": "vault.env",
+    "package": {
+      "registry": "local",
+      "path": "server",
+      "license": "MIT",
+      "dependencies": "none (Node 22 built-ins only)",
+      "command": "node",
+      "args": ["server.mjs"]
+    },
+    "env": {
+      "SHOPIFY_SHOP": "{shop}",
+      "SHOPIFY_CLIENT_ID": "{clientId}",
+      "SHOPIFY_CREDENTIAL": "{secret}",
+      "SHOPIFY_API_VERSION": "{apiVersion}"
+    },
+    "egressHosts": ["{shop}"],
+    "egressNote": "The server sends the credential only to https://<shop> where shop matches ^[a-z0-9][a-z0-9-]*\\.myshopify\\.com$, with redirects refused.",
+    "hosting": "room-sandbox"
+  },
+  "tools": [
+    { "name": "get_shop", "access": "read" },
+    { "name": "list_products", "access": "read" },
+    { "name": "get_product", "access": "read" },
+    { "name": "list_orders", "access": "read" },
+    { "name": "get_order", "access": "read" },
+    { "name": "create_product", "access": "write", "confirm": true },
+    { "name": "update_product", "access": "write", "confirm": true }
+  ],
+  "events": [
+    {
+      "source": "shopify-webhook",
+      "verify": { "type": "hmac-sha256", "header": "X-Shopify-Hmac-Sha256", "prefix": "", "encoding": "base64" },
+      "verifyKey": "the app's client secret (the same vault binding as the credential)",
+      "events": ["orders/create", "products/update"],
+      "target": "room"
+    }
+  ],
+  "test": { "read": "list_products", "write": "update_product" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "deleteWebhook": true,
+    "vendorRevokeNote": "Rotate the client secret in the Dev Dashboard (https://dev.shopify.com/dashboard/ > your app > Settings) or uninstall the app from the store (Shopify admin > Settings > Apps). For a legacy custom app: Settings > Apps and sales channels > Develop apps > the app > Uninstall or rotate the Admin API token."
+  }
+}
