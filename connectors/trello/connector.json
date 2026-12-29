@@ -1,0 +1,45 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.trello",
+  "name": "Trello",
+  "vendor": "Atlassian (Trello)",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Let a room agent find Trello boards, lists and cards, create and update cards and add comments, with the customer's own Trello API key and user token.",
+  "scope": ["workspace", "room"],
+  "auth": {
+    "type": "header",
+    "hosts": [{ "host": "api.trello.com", "pathPrefix": "/1/", "methods": ["GET", "POST", "PUT"] }],
+    "inject": { "header": "Authorization", "template": "{secret}" },
+    "secretFormat": "OAuth oauth_consumer_key=\"<API key>\", oauth_token=\"<user token>\"",
+    "secretFormatNote": "Trello's documented Authorization header form. The install form takes the API key and the token as two fields and stores the composed header value as one vault secret, so neither reaches a URL or a log line.",
+    "secureForm": [
+      { "key": "apiKey", "label": "Trello API key (Power-Up admin > your Power-Up > API key)", "secret": true },
+      { "key": "apiToken", "label": "Trello user token (from the authorize link in setup.md)", "secret": true }
+    ]
+  },
+  "runtime": {
+    "kind": "relay-http",
+    "hosting": "vendor-hosted",
+    "note": "No MCP server. Each tool is one Trello REST call to <relay>/api.trello.com/1/...; the relay adds the Authorization header."
+  },
+  "tools": [
+    { "name": "list_boards", "access": "read", "http": { "method": "GET", "path": "/1/members/me/boards?fields=name,url,closed&filter=open" } },
+    { "name": "get_board", "access": "read", "http": { "method": "GET", "path": "/1/boards/{boardId}?fields=name,desc,url,closed" } },
+    { "name": "list_lists", "access": "read", "http": { "method": "GET", "path": "/1/boards/{boardId}/lists?fields=name,closed,pos" } },
+    { "name": "list_cards", "access": "read", "http": { "method": "GET", "path": "/1/lists/{listId}/cards?fields=name,desc,due,url,idList,idMembers" } },
+    { "name": "get_card", "access": "read", "http": { "method": "GET", "path": "/1/cards/{cardId}?fields=name,desc,due,url,idList,idBoard,labels" } },
+    { "name": "search", "access": "read", "http": { "method": "GET", "path": "/1/search?query={query}&modelTypes=cards,boards&cards_limit=20" } },
+    { "name": "create_card", "access": "write", "confirm": true, "http": { "method": "POST", "path": "/1/cards", "body": { "idList": "{listId}", "name": "{name}", "desc": "{desc}" } } },
+    { "name": "update_card", "access": "write", "confirm": true, "http": { "method": "PUT", "path": "/1/cards/{cardId}", "body": "{fields}" } },
+    { "name": "add_comment", "access": "write", "confirm": true, "http": { "method": "POST", "path": "/1/cards/{cardId}/actions/comments", "body": { "text": "{text}" } } }
+  ],
+  "test": { "read": "list_boards", "write": "add_comment" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "The user revokes the token at https://trello.com/u/<username>/account > Applications > Revoke. The API key owner can also regenerate the key in the Power-Up admin portal (https://trello.com/apps/admin)."
+  }
+}

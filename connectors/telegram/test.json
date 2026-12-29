@@ -1,0 +1,16 @@
+{
+  "credentialEnv": "TELEGRAM_BOT_TOKEN",
+  "note": "L2 needs a customer bot token from @BotFather in TELEGRAM_BOT_TOKEN and the chat id of a test chat that has messaged the bot (testChatId). The write test sends one message to that chat.",
+  "vars": { "testChatId": "REPLACE-with-a-test-chat-id" },
+  "targets": [
+    {
+      "label": "telegram-bot-api-via-relay",
+      "via": "relay",
+      "baseUrl": "https://api.telegram.org/",
+      "pathPrefix": "/",
+      "read": { "tool": "getMe", "args": {} },
+      "write": { "tool": "sendMessage", "args": { "chat_id": "{testChatId}", "text": "privos connector self-test (telegram, wave 1 lot 3)" } },
+      "checks": [{ "label": "webhook secret-token verifier unit tests", "command": "node", "args": ["--test", "webhook/verify.test.mjs"] }]
+    }
+  ]
+}
