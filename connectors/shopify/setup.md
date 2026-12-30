@@ -9,7 +9,7 @@ Console URL:        https://dev.shopify.com/dashboard/ (Dev Dashboard of the org
 App type:           custom app in the Dev Dashboard, installed on your own store; token via the
                     client credentials grant (no user redirect, no OAuth consent screen)
 Redirect URI:       none (client credentials grant). If the app config asks for an app URL or
-                    redirect, use https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/shopify
+                    redirect, use https://<your-workspace>/api/v1/connectors.oauth.callback/shopify
                     (proposed route, unused by this flow)
 Scopes (read):      read_products, read_orders (orders of the last 60 days; add read_all_orders
                     only if older orders are needed)

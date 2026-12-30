@@ -4,8 +4,8 @@
 Console URL:        https://marketplace.zoom.us > Develop > Build App > General App (customer's account)
 App type:           General app, user-managed, OAuth authorization code + PKCE S256
                     (no dynamic registration; Server-to-Server apps do not work with the MCP server)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/zoom
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/zoom (also add it to the OAuth allow list)
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/zoom
+                    (also add it to the OAuth allow list)
 Scopes (read):      meeting:read:search meeting:read:assets cloud_recording:read:list_user_recordings
                     cloud_recording:read:content
 Scopes (write):     meeting:write:meeting meeting:update:meeting meeting:delete:meeting

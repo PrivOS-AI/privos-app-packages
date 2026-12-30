@@ -13,8 +13,7 @@
 ```
 Console URL:        https://marketplace.gohighlevel.com > My Apps > Create App (customer's agency account)
 App type:           Private marketplace app, OAuth 2.0 authorization code, distribution: sub-account
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/gohighlevel
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/gohighlevel
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/gohighlevel
 Scopes (read):      contacts.readonly conversations.readonly opportunities.readonly calendars.readonly locations.readonly
 Scopes (write):     contacts.write conversations.write conversations/message.write opportunities.write calendars/events.write
 Consent / test users: a private app installs only in the developer's own agency/sub-accounts; no review

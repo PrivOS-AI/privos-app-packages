@@ -8,7 +8,7 @@ Console URL:        https://id.atlassian.com/manage-profile/security/api-tokens 
                     https://admin.atlassian.com > Connectors > Atlassian MCP server (org admin settings)
 App type:           API token (Basic email:token) or service-account API key (Bearer); no OAuth client
 Redirect URI:       not used today (Rovo MCP accepts no customer-registered OAuth client).
-                    If Atlassian adds one: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/atlassian
+                    If Atlassian adds one: https://<your-workspace>/api/v1/connectors.oauth.callback/atlassian
 Scopes (read):      read:jira:agent-interface, search:jira:agent-interface
 Scopes (write):     write:jira:agent-interface
 Consent / test users: an org admin must enable API-token authentication for the Rovo MCP server;

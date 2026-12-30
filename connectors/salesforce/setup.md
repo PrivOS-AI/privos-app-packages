@@ -5,8 +5,7 @@ Console URL:        Setup > External Client App Manager > New External Client Ap
                     then Setup > API Catalog > MCP Servers > enable sobject-reads and/or sobject-all
 App type:           External Client App, OAuth authorization code + PKCE, JWT-based access tokens
                     (Connected Apps are not supported; no client-credentials flow)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/salesforce
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/salesforce
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/salesforce
 Scopes (read):      mcp_api, refresh_token (with the sobject-reads server)
 Scopes (write):     mcp_api, refresh_token (with the sobject-all server)
 Consent / test users: admin sets "Admin approved users are pre-authorized" and assigns a permission

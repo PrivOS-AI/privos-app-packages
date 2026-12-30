@@ -9,8 +9,7 @@ Console URL:        https://console.cloud.google.com/apis/credentials (customer'
 APIs to enable:     drive.googleapis.com and drivemcp.googleapis.com (the Google Drive MCP service)
 App type:           OAuth client ID, "Web application", user type Internal; tick
                     "Use this client for an AI-powered agent" (Google Auth Platform > Clients)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/google
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/google
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/google
 Scopes (read):      https://www.googleapis.com/auth/drive.readonly
 Scopes (write):     https://www.googleapis.com/auth/drive.file
 Consent / test users: Internal user type = only users of the customer's Google Workspace

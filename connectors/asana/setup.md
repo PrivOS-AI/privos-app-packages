@@ -3,8 +3,7 @@
 ```
 Console URL:        https://app.asana.com/0/my-apps > Create new app > type "MCP app"
 App type:           Asana MCP app (OAuth authorization code + PKCE S256, no dynamic registration)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/asana
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/asana
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/asana
 Scopes (read):      default (Asana MCP refuses any explicit scope; no read/write split)
 Scopes (write):     default; PrivOS confirms every write tool call
 Consent / test users: Manage distribution > Specific workspaces (pick the customer's workspace);

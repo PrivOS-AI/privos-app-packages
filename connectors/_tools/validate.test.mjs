@@ -28,7 +28,7 @@ test('rejects the legal and spec violations', () => {
   assert.match(broken('github', (m) => { m.auth.oauth2.byoClient = false; }), /byoClient/);
   assert.match(broken('github', (m) => { m.auth.oauth2.setupGuide = 'nope.md'; }), /setupGuide/);
   assert.match(broken('github', (m) => { m.runtime.url = 'https://evil.example.com/mcp/'; }), /rule 4/);
-  assert.match(broken('github', (m) => { m.auth.hosts[0].host = 'roxane-dev.privos.io'; }), /platform host/);
+  assert.match(broken('github', (m) => { m.auth.hosts[0].host = 'acme.privos.io'; }), /platform host/);
   assert.match(broken('github', (m) => { m.auth.inject.template = 'token {secret}'; }), /rule 3/);
   assert.match(broken('github', (m) => { m.runtime.wraps.license = 'GPL-3.0'; m.runtime.hosting = 'room-sandbox'; }), /allowlist/);
   assert.match(broken('github', (m) => { m.events[0].verify = { type: 'none' }; }), /rule 8/);
