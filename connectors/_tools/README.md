@@ -8,6 +8,8 @@ check them. Both scripts are plain Node (22+), with no dependencies.
 | `validate.mjs` | L0: checks every `connectors/*/connector.json` against the `privos-connector/v1` rules. Exit 1 on any failure, with a per-connector report. |
 | `validate.test.mjs` | Breaks real packages on purpose and expects each rule to fire. |
 | `selftest.mjs` | L1 and L2: live checks with a real credential. One JSON line per connector. |
+| `pack.mjs` | Validates, then packs each wave-1 connector (or the slugs given) into a reproducible Marketplace connector archive `dist/connectors/<slug>-<version>.zip` with `connector.json` at the root, plus `index.json` (sha256, entries, runtime kind). CI uploads them as the `connector-archives` artifact; nothing is published. |
+| `pack.test.mjs` | Packs the 15 wave-1 connectors, reads each archive back and checks reproducibility. |
 | `relay-harness.ts` | Runs the **real** privos-sandbox `/vault-relay` route in front of an upstream. `selftest.mjs` starts it; you do not run it by hand. Generalised from privos-sandbox PR #512. |
 
 ## Package layout
