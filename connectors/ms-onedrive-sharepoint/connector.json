@@ -1,0 +1,169 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.ms-onedrive-sharepoint",
+  "name": "Microsoft OneDrive / SharePoint",
+  "vendor": "Microsoft",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Browse, search and download OneDrive and SharePoint files and lists, upload files, create folders and add or update SharePoint list items, with the user's own Microsoft 365 sign-in.",
+  "scope": [
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "install": [
+      {
+        "key": "tenantId",
+        "label": "Microsoft Entra tenant ID (Directory ID of your single-tenant app registration)",
+        "required": true
+      },
+      {
+        "key": "readOnly",
+        "label": "Read-only: \"true\" hides every write tool; request only the read scopes",
+        "required": false
+      }
+    ],
+    "oauth2": {
+      "authorizeUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token",
+      "pkce": true,
+      "byoClient": true,
+      "clientType": "single-tenant",
+      "redirectUri": "https://{workspace}/api/v1/connectors.oauth.callback/ms-onedrive-sharepoint",
+      "baseScopes": [
+        "openid",
+        "offline_access",
+        "User.Read"
+      ],
+      "scopes": {
+        "read": [
+          "Files.Read",
+          "Sites.Read.All"
+        ],
+        "write": [
+          "Files.ReadWrite",
+          "Sites.ReadWrite.All"
+        ]
+      },
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "stdio-mcp",
+    "credentialDelivery": "vault.env",
+    "tokenRefresh": "The wrapped server takes a ready access token (BYOT) and never refreshes it. The Hub OAuth broker refreshes it with the stored refresh token and rotates the vault binding; the vault env file is re-read on MCP reconnect.",
+    "package": {
+      "registry": "npm",
+      "name": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "sha256": "7b1f43745e0c17ce0e23c0a607af45f08ea069d4844b709bf8491da151ffc1a1",
+      "license": "MIT",
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "source": "https://github.com/Softeria/ms-365-mcp-server",
+      "command": "ms-365-mcp-server",
+      "args": [
+        "--org-mode",
+        "--enabled-tools",
+        "^(list-drives|get-drive-root-item|list-folder-files|get-drive-item|search-onedrive-files|download-bytes|search-sharepoint-sites|get-sharepoint-site|list-sharepoint-site-drives|list-sharepoint-site-lists|list-sharepoint-site-list-items|upload-file-content|create-onedrive-folder|move-rename-onedrive-item|create-sharepoint-list-item|update-sharepoint-list-item)$"
+      ]
+    },
+    "env": {
+      "MS365_MCP_OAUTH_TOKEN": "{secret}",
+      "READ_ONLY": "{readOnly}"
+    },
+    "wraps": {
+      "package": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "license": "MIT"
+    },
+    "hosting": "room-sandbox"
+  },
+  "tools": [
+    {
+      "name": "list-drives",
+      "access": "read"
+    },
+    {
+      "name": "get-drive-root-item",
+      "access": "read"
+    },
+    {
+      "name": "list-folder-files",
+      "access": "read"
+    },
+    {
+      "name": "get-drive-item",
+      "access": "read"
+    },
+    {
+      "name": "search-onedrive-files",
+      "access": "read"
+    },
+    {
+      "name": "download-bytes",
+      "access": "read"
+    },
+    {
+      "name": "search-sharepoint-sites",
+      "access": "read"
+    },
+    {
+      "name": "get-sharepoint-site",
+      "access": "read"
+    },
+    {
+      "name": "list-sharepoint-site-drives",
+      "access": "read"
+    },
+    {
+      "name": "list-sharepoint-site-lists",
+      "access": "read"
+    },
+    {
+      "name": "list-sharepoint-site-list-items",
+      "access": "read"
+    },
+    {
+      "name": "upload-file-content",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "create-onedrive-folder",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "move-rename-onedrive-item",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "create-sharepoint-list-item",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update-sharepoint-list-item",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "list-drives",
+    "write": "create-onedrive-folder"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myapps.microsoft.com/",
+    "vendorRevokeNote": "Users remove the app at https://myapps.microsoft.com/. Admins revoke consent in the Entra admin center > Enterprise applications > <your app> > Permissions, or delete the app registration."
+  }
+}

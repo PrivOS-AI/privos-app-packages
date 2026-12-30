@@ -1,0 +1,29 @@
+{
+  "credentialEnv": "MS365_TEST_ACCESS_TOKEN",
+  "note": "L1 runs tools/list with a dummy token (the server lists tools without calling Graph). L2 needs a delegated Graph access token from the customer's own single-tenant Entra app, for a test user in a customer Microsoft 365 tenant, in MS365_TEST_ACCESS_TOKEN.",
+  "vars": {
+    "testDriveId": "REPLACE-with-the-test-user-drive-id-from-list-drives"
+  },
+  "targets": [
+    {
+      "label": "ms-onedrive-sharepoint-byot-stdio",
+      "config": {},
+      "read": {
+        "tool": "list-drives",
+        "args": {}
+      },
+      "write": {
+        "tool": "create-onedrive-folder",
+        "args": {
+          "drive-id": "{testDriveId}",
+          "driveItem-id": "root",
+          "body": {
+            "name": "privos-connector-selftest",
+            "folder": {},
+            "@microsoft.graph.conflictBehavior": "rename"
+          }
+        }
+      }
+    }
+  ]
+}

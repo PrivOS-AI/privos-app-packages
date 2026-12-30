@@ -1,0 +1,173 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.ms-outlook",
+  "name": "Microsoft Outlook (Mail & Calendar)",
+  "vendor": "Microsoft",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search and read Outlook mail and calendars, draft, reply to and send mail, and create or answer calendar events, with the user's own Microsoft 365 sign-in.",
+  "scope": [
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "install": [
+      {
+        "key": "tenantId",
+        "label": "Microsoft Entra tenant ID (Directory ID of your single-tenant app registration)",
+        "required": true
+      },
+      {
+        "key": "readOnly",
+        "label": "Read-only: \"true\" hides every write tool; request only the read scopes",
+        "required": false
+      }
+    ],
+    "oauth2": {
+      "authorizeUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token",
+      "pkce": true,
+      "byoClient": true,
+      "clientType": "single-tenant",
+      "redirectUri": "https://{workspace}/api/v1/connectors.oauth.callback/ms-outlook",
+      "baseScopes": [
+        "openid",
+        "offline_access",
+        "User.Read"
+      ],
+      "scopes": {
+        "read": [
+          "Mail.Read",
+          "Calendars.Read",
+          "Calendars.Read.Shared"
+        ],
+        "write": [
+          "Mail.ReadWrite",
+          "Mail.Send",
+          "Calendars.ReadWrite"
+        ]
+      },
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "stdio-mcp",
+    "credentialDelivery": "vault.env",
+    "tokenRefresh": "The wrapped server takes a ready access token (BYOT) and never refreshes it. The Hub OAuth broker refreshes it with the stored refresh token and rotates the vault binding; the vault env file is re-read on MCP reconnect.",
+    "package": {
+      "registry": "npm",
+      "name": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "sha256": "7b1f43745e0c17ce0e23c0a607af45f08ea069d4844b709bf8491da151ffc1a1",
+      "license": "MIT",
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "source": "https://github.com/Softeria/ms-365-mcp-server",
+      "command": "ms-365-mcp-server",
+      "args": [
+        "--org-mode",
+        "--enabled-tools",
+        "^(list-mail-messages|get-mail-message|list-mail-folders|list-mail-folder-messages|list-calendars|list-calendar-events|get-calendar-event|get-calendar-view|find-meeting-times|create-draft-email|send-mail|reply-mail-message|create-calendar-event|update-calendar-event|accept-calendar-event|decline-calendar-event)$"
+      ]
+    },
+    "env": {
+      "MS365_MCP_OAUTH_TOKEN": "{secret}",
+      "READ_ONLY": "{readOnly}"
+    },
+    "wraps": {
+      "package": "@softeria/ms-365-mcp-server",
+      "version": "0.208.4",
+      "license": "MIT"
+    },
+    "hosting": "room-sandbox"
+  },
+  "tools": [
+    {
+      "name": "list-mail-messages",
+      "access": "read"
+    },
+    {
+      "name": "get-mail-message",
+      "access": "read"
+    },
+    {
+      "name": "list-mail-folders",
+      "access": "read"
+    },
+    {
+      "name": "list-mail-folder-messages",
+      "access": "read"
+    },
+    {
+      "name": "list-calendars",
+      "access": "read"
+    },
+    {
+      "name": "list-calendar-events",
+      "access": "read"
+    },
+    {
+      "name": "get-calendar-event",
+      "access": "read"
+    },
+    {
+      "name": "get-calendar-view",
+      "access": "read"
+    },
+    {
+      "name": "find-meeting-times",
+      "access": "read"
+    },
+    {
+      "name": "create-draft-email",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "send-mail",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "reply-mail-message",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "create-calendar-event",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update-calendar-event",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "accept-calendar-event",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "decline-calendar-event",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "list-mail-messages",
+    "write": "create-draft-email"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myapps.microsoft.com/",
+    "vendorRevokeNote": "Users remove the app at https://myapps.microsoft.com/. Admins revoke consent in the Entra admin center > Enterprise applications > <your app> > Permissions, or delete the app registration."
+  }
+}

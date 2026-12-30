@@ -1,0 +1,30 @@
+{
+  "credentialEnv": "MS365_TEST_ACCESS_TOKEN",
+  "note": "L1 runs tools/list with a dummy token (the server lists tools without calling Graph). L2 needs a delegated Graph access token from the customer's own single-tenant Entra app, for a test user in a customer Microsoft 365 tenant, in MS365_TEST_ACCESS_TOKEN.",
+  "vars": {
+    "testChatId": "REPLACE-with-a-test-chat-id-from-list-chats"
+  },
+  "targets": [
+    {
+      "label": "ms-teams-byot-stdio",
+      "config": {},
+      "read": {
+        "tool": "list-chats",
+        "args": {
+          "top": 5
+        }
+      },
+      "write": {
+        "tool": "send-chat-message",
+        "args": {
+          "chat-id": "{testChatId}",
+          "body": {
+            "body": {
+              "content": "privos connector self-test (ms-teams)"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

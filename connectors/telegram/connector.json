@@ -1,0 +1,50 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.telegram",
+  "name": "Telegram (Bot API)",
+  "vendor": "Telegram",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Let a room agent act as the customer's own Telegram bot: read incoming updates and send messages, and receive bot updates in the room through a verified webhook.",
+  "scope": ["workspace", "room"],
+  "auth": {
+    "type": "api_key",
+    "hosts": [{ "host": "api.telegram.org", "pathPrefix": "/", "methods": ["GET", "POST"] }],
+    "inject": { "header": "Authorization", "template": "Bearer {secret}" },
+    "pathTemplate": "/bot{secret}",
+    "injectNote": "api.telegram.org takes the key in the URL path. The vault relay applies a host-keyed rule (privos-sandbox credential-injector PATH_SECRET_HOSTS) and forwards <relay>/api.telegram.org/<method> as /bot<key>/<method>; the binding's header template is never sent for this host, and the echo scan always masks the key in responses.",
+    "secureForm": [{ "key": "botToken", "label": "Bot token from @BotFather (/newbot or /token)", "secret": true }]
+  },
+  "runtime": {
+    "kind": "relay-http",
+    "hosting": "vendor-hosted",
+    "note": "No MCP server. Each tool is one Bot API method called as <relay>/api.telegram.org/<method>; the relay adds /bot<key>."
+  },
+  "tools": [
+    { "name": "getMe", "access": "read", "http": { "method": "GET", "path": "/getMe" } },
+    { "name": "getUpdates", "access": "read", "http": { "method": "GET", "path": "/getUpdates?offset={offset}&limit={limit}&timeout=0" } },
+    { "name": "sendMessage", "access": "write", "confirm": true, "http": { "method": "POST", "path": "/sendMessage", "body": { "chat_id": "{chat_id}", "text": "{text}" } } }
+  ],
+  "events": [
+    {
+      "source": "telegram-webhook",
+      "verify": { "type": "shared-secret", "header": "X-Telegram-Bot-Api-Secret-Token" },
+      "events": ["message", "edited_message", "callback_query"],
+      "target": "room",
+      "register": {
+        "note": "Done by the Hub at install, never by the agent: the agent must not see the webhook secret.",
+        "http": { "method": "POST", "path": "/setWebhook", "body": { "url": "{install.webhookUrl}", "secret_token": "{install.webhookSecret}", "allowed_updates": ["message", "edited_message", "callback_query"] } },
+        "unregister": { "method": "POST", "path": "/deleteWebhook" }
+      }
+    }
+  ],
+  "test": { "read": "getMe", "write": "sendMessage" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "deleteWebhook": true,
+    "vendorRevokeNote": "Call deleteWebhook (the Hub does this on uninstall), then in Telegram open @BotFather, /mybots > <bot> > API Token > Revoke current token. Revoking invalidates the old token immediately."
+  }
+}

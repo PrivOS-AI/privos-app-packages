@@ -1,0 +1,15 @@
+{
+  "credentialEnv": "TRELLO_AUTH_HEADER",
+  "note": "L2 needs the customer's Trello API key and a user token for a test account, composed as the Authorization header value in TRELLO_AUTH_HEADER (format in connector.json auth.secretFormat), and a throwaway test card id (testCardId). The write test adds one comment to that card.",
+  "vars": { "testCardId": "REPLACE-with-a-test-card-id" },
+  "targets": [
+    {
+      "label": "trello-rest-via-relay",
+      "via": "relay",
+      "baseUrl": "https://api.trello.com/1/members/me",
+      "pathPrefix": "/1/",
+      "read": { "tool": "list_boards", "args": {} },
+      "write": { "tool": "add_comment", "args": { "cardId": "{testCardId}", "text": "privos connector self-test (trello, wave 1 lot 3)" } }
+    }
+  ]
+}
