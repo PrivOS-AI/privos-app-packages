@@ -10,6 +10,7 @@ Packages for building apps on the [PrivOS](https://privos.ai) platform.
 | [`@privos_ai/app-server`](./app-server/) | Business-agnostic MCP Direct/Relay runtime — JSON-RPC, auth, Express Router, Relay client |
 | [`create-privos-mcp-app`](./create-privos-mcp-app/) | CLI scaffolder — `npx create-privos-mcp-app my-app` |
 | [`@privos_ai/agent-harness`](./agent-harness/) | Bridge CLI pairing a hub agent with a local ACP coding agent (Claude Code, Codex, Cursor, Goose, custom) |
+| [`connectors/`](./connectors/_tools/README.md) | Pre-built connector packages (`privos-connector/v1` manifests, setup guides, fixtures) with the validator and live self-test |
 
 ## Quick Start
 

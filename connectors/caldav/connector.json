@@ -1,0 +1,62 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.caldav",
+  "name": "Calendar (CalDAV)",
+  "vendor": "Any CalDAV server",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "List, create, update and delete events and tasks on any CalDAV calendar (iCloud, Fastmail, Nextcloud, Radicale, ...).",
+  "scope": ["room"],
+  "auth": {
+    "type": "password",
+    "secureForm": [{ "key": "password", "label": "CalDAV password (use an app password where the provider offers one)", "secret": true }],
+    "install": [
+      { "key": "baseUrl", "label": "CalDAV server URL (https://...)", "required": true },
+      { "key": "username", "label": "CalDAV username", "required": true },
+      { "key": "access", "label": "Access level: read-only, no-send or everything", "required": true }
+    ]
+  },
+  "runtime": {
+    "kind": "stdio-mcp",
+    "credentialDelivery": "vault.env",
+    "package": {
+      "registry": "npm",
+      "name": "caldav-mcp",
+      "version": "3.1.1",
+      "sha256": "a9d17eff76b69acfc3f5e8925c947a4a09bba8d9250a725884cd762668790225",
+      "license": "MIT",
+      "licenseFiles": ["LICENSE"],
+      "source": "https://github.com/langmail/caldav-mcp",
+      "command": "caldav-mcp",
+      "args": []
+    },
+    "env": {
+      "CALDAV_BASE_URL": "{baseUrl}",
+      "CALDAV_USERNAME": "{username}",
+      "CALDAV_PASSWORD": "{secret}",
+      "MCP_ACCESS": "{access}"
+    },
+    "wraps": { "package": "caldav-mcp", "version": "3.1.1", "license": "MIT" },
+    "hosting": "room-sandbox"
+  },
+  "tools": [
+    { "name": "list_calendars", "access": "read" },
+    { "name": "list_events", "access": "read" },
+    { "name": "list_todos", "access": "read" },
+    { "name": "create_event", "access": "write", "confirm": true },
+    { "name": "update_event", "access": "write", "confirm": true },
+    { "name": "delete_event", "access": "write", "confirm": true },
+    { "name": "create_todo", "access": "write", "confirm": true },
+    { "name": "update_todo", "access": "write", "confirm": true },
+    { "name": "complete_todo", "access": "write", "confirm": true },
+    { "name": "delete_todo", "access": "write", "confirm": true }
+  ],
+  "test": { "read": "list_events", "write": "create_event" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "Delete the app password at the calendar provider (e.g. Apple Account > App-Specific Passwords, Fastmail > App passwords)."
+  }
+}

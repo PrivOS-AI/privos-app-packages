@@ -1,0 +1,58 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.http-rest",
+  "name": "HTTP / REST API",
+  "vendor": "Any REST API",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Call any REST API with a key held in the PrivOS vault, and receive signed inbound webhooks in a room.",
+  "scope": ["workspace", "room"],
+  "auth": {
+    "type": "bearer",
+    "alternatives": ["basic", "header", "query"],
+    "hostsFromInstall": true,
+    "hosts": [],
+    "inject": [
+      { "header": "Authorization", "template": "Bearer {secret}" },
+      { "template": "basic" },
+      { "header": "X-Api-Key", "template": "{secret}" },
+      { "query": "api_key", "template": "{secret}" }
+    ],
+    "install": [
+      { "key": "host", "label": "API host (bare hostname, e.g. api.example.com)", "required": true },
+      { "key": "pathPrefix", "label": "Path prefix the key may reach (default /)", "required": false },
+      { "key": "methods", "label": "Allowed methods (default GET only; add POST/PUT/PATCH/DELETE for writes)", "required": false },
+      { "key": "inject", "label": "Auth style: Bearer, Basic, custom header name, or query parameter name", "required": true }
+    ],
+    "secureForm": [{ "key": "secret", "label": "API key, token, or user:password for Basic", "secret": true }]
+  },
+  "runtime": {
+    "kind": "relay-http",
+    "hosting": "customer-chosen",
+    "note": "No MCP server. The agent calls <relay>/<host>/<path> and the relay injects the credential."
+  },
+  "tools": [
+    { "name": "http_get", "access": "read", "http": { "method": "GET", "path": "{path}" } },
+    { "name": "http_post", "access": "write", "confirm": true, "http": { "method": "POST", "path": "{path}", "body": "{body}" } },
+    { "name": "http_put", "access": "write", "confirm": true, "http": { "method": "PUT", "path": "{path}", "body": "{body}" } },
+    { "name": "http_patch", "access": "write", "confirm": true, "http": { "method": "PATCH", "path": "{path}", "body": "{body}" } },
+    { "name": "http_delete", "access": "write", "confirm": true, "http": { "method": "DELETE", "path": "{path}" } }
+  ],
+  "events": [
+    {
+      "source": "generic-webhook",
+      "verify": { "type": "hmac-sha256", "header": "X-Signature-256", "prefix": "sha256=", "encoding": "hex", "timestampHeader": "X-Signature-Timestamp", "toleranceSeconds": 300 },
+      "events": ["*"],
+      "target": "room"
+    }
+  ],
+  "test": { "read": "http_get", "write": "http_post" },
+  "dataUse": { "training": false, "indexing": false },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "deleteWebhook": true,
+    "vendorRevokeNote": "Revoke or rotate the key in the API provider's own console; PrivOS cannot reach an unknown vendor's revoke API."
+  }
+}

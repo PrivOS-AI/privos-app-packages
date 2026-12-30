@@ -1,0 +1,26 @@
+{
+  "note": "Two targets: GitHub's hosted MCP through the real vault relay (comment on PrivOS-AI/connector-sandbox#1), and a local loopback test MCP server (direct; the relay SSRF guard refuses loopback by design).",
+  "vars": { "testOwner": "PrivOS-AI", "testRepo": "connector-sandbox", "testIssue": 1 },
+  "targets": [
+    {
+      "label": "github-mcp-via-relay",
+      "via": "relay",
+      "credentialEnv": "GITHUB_TOKEN",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": { "X-MCP-Toolsets": "issues" },
+      "expectTools": ["list_issues", "add_issue_comment"],
+      "read": { "tool": "list_issues", "args": { "owner": "{testOwner}", "repo": "{testRepo}" } },
+      "write": { "tool": "add_issue_comment", "args": { "owner": "{testOwner}", "repo": "{testRepo}", "issue_number": "{testIssue}", "body": "privos connector self-test (mcp-url via vault relay, wave 1 lot 1)" } }
+    },
+    {
+      "label": "local-test-mcp-direct",
+      "via": "direct",
+      "credentialEnv": "TEST_MCP_TOKEN",
+      "serve": { "command": "node", "args": ["test-server/server.mjs"], "env": { "PORT": "8765" }, "passCredentialAs": "TEST_MCP_TOKEN", "readyUrl": "http://127.0.0.1:8765/.well-known/oauth-protected-resource" },
+      "url": "http://127.0.0.1:8765/mcp",
+      "expectTools": ["get_notes", "add_note"],
+      "read": { "tool": "get_notes", "args": {} },
+      "write": { "tool": "add_note", "args": { "text": "privos connector self-test" } }
+    }
+  ]
+}

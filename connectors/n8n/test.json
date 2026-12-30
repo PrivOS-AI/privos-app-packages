@@ -1,0 +1,21 @@
+{
+  "credentialEnv": "N8N_MCP_TOKEN",
+  "note": "Target is a throwaway local n8n container (customer-instance stand-in) on 127.0.0.1:5678 with instance-level MCP enabled and one webhook-trigger workflow 'privos-selftest-ping' made available in MCP. Direct, because the relay SSRF guard refuses loopback.",
+  "vars": { "url": "http://127.0.0.1:5678/mcp-server/http" },
+  "targets": [
+    {
+      "label": "n8n-local-publish",
+      "via": "direct",
+      "url": "{url}",
+      "read": { "tool": "search_workflows", "args": { "query": "privos-selftest-ping" }, "capture": { "workflowId": "\"id\":\"([A-Za-z0-9]+)\"" } },
+      "write": { "tool": "publish_workflow", "args": { "workflowId": "{workflowId}" } }
+    },
+    {
+      "label": "n8n-local-run",
+      "via": "direct",
+      "url": "{url}",
+      "read": { "tool": "search_workflows", "args": { "query": "privos-selftest-ping" }, "capture": { "workflowId": "\"id\":\"([A-Za-z0-9]+)\"" } },
+      "write": { "tool": "execute_workflow", "args": { "workflowId": "{workflowId}", "executionMode": "production", "triggerNodeName": "Webhook", "inputs": { "webhookData": { "method": "GET", "query": { "from": "privos-selftest" } } } } }
+    }
+  ]
+}

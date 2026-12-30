@@ -1,0 +1,13 @@
+{
+  "credentialEnv": "IMAP_TEST_PASSWORD",
+  "note": "Target is a throwaway local GreenMail container (IMAPS 3993, SMTPS 3465) with a throwaway CA passed via NODE_EXTRA_CA_CERTS; seed one message into INBOX first.",
+  "targets": [
+    {
+      "label": "greenmail-local",
+      "config": { "imapHost": "localhost", "imapPort": "3993", "imapUseSsl": "true", "username": "tester@example.test", "smtpHost": "localhost", "smtpPort": "3465", "smtpUseSsl": "true", "access": "everything" },
+      "passEnv": ["NODE_EXTRA_CA_CERTS"],
+      "read": { "tool": "search_emails", "args": { "mailbox": "INBOX", "limit": 5 }, "capture": { "messageId": "id: (\\S+)" } },
+      "write": { "tool": "reply_to_message", "args": { "messageId": "{messageId}", "text": "privos connector self-test reply (imap-smtp, wave 1 lot 1)" } }
+    }
+  ]
+}

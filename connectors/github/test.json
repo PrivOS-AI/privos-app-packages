@@ -1,0 +1,13 @@
+{
+  "credentialEnv": "GITHUB_TOKEN",
+  "note": "Write test only comments on the scratch issue PrivOS-AI/connector-sandbox#1.",
+  "vars": { "testOwner": "PrivOS-AI", "testRepo": "connector-sandbox", "testIssue": 1 },
+  "targets": [
+    {
+      "label": "github-mcp-via-relay",
+      "via": "relay",
+      "read": { "tool": "list_issues", "args": { "owner": "{testOwner}", "repo": "{testRepo}" } },
+      "write": { "tool": "add_issue_comment", "args": { "owner": "{testOwner}", "repo": "{testRepo}", "issue_number": "{testIssue}", "body": "privos connector self-test (github, wave 1 lot 1)" } }
+    }
+  ]
+}
