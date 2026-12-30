@@ -1,0 +1,25 @@
+{
+  "credentialEnv": "STRIPE_AGENT_KEY",
+  "note": "Sandbox (test mode) agent key only; write creates one test customer. Argument shapes are checked at L2.",
+  "targets": [
+    {
+      "label": "stripe-mcp-via-relay",
+      "via": "relay",
+      "pathPrefix": "/",
+      "read": {
+        "tool": "get_stripe_account_info",
+        "args": {}
+      },
+      "write": {
+        "tool": "stripe_api_write",
+        "args": {
+          "method": "POST",
+          "path": "/v1/customers",
+          "params": {
+            "description": "privos connector self-test (stripe, wave 1 lot 2)"
+          }
+        }
+      }
+    }
+  ]
+}

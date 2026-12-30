@@ -1,0 +1,24 @@
+{
+  "credentialEnv": "ZOOM_OAUTH_ACCESS_TOKEN",
+  "note": "User token from the customer's own General app (Workplace Pro or higher); write creates one future test meeting. Argument shapes are checked at L2.",
+  "targets": [
+    {
+      "label": "zoom-meetings-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "search_meetings",
+        "args": {
+          "query": "privos"
+        }
+      },
+      "write": {
+        "tool": "meeting_create",
+        "args": {
+          "topic": "privos connector self-test (zoom, wave 1 lot 2)",
+          "start_time": "2027-01-05T09:00:00Z",
+          "duration": 15
+        }
+      }
+    }
+  ]
+}

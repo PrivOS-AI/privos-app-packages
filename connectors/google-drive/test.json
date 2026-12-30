@@ -1,0 +1,26 @@
+{
+  "credentialEnv": "GOOGLE_OAUTH_ACCESS_TOKEN",
+  "note": "User access token from the customer's own internal OAuth client; write test acts only on the scratch file or doc named in vars.",
+  "vars": {},
+  "targets": [
+    {
+      "label": "google-drive-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "search_files",
+        "args": {
+          "query": "name contains 'privos'",
+          "pageSize": 5
+        }
+      },
+      "write": {
+        "tool": "create_file",
+        "args": {
+          "title": "privos connector self-test (google-drive, wave 1 lot 2)",
+          "textContent": "self-test file, safe to delete",
+          "mimeType": "text/plain"
+        }
+      }
+    }
+  ]
+}

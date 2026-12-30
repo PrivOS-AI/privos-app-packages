@@ -1,0 +1,34 @@
+{
+  "credentialEnv": "NOTION_MCP_TOKEN",
+  "note": "Notion MCP token on a Business/Enterprise test workspace; write creates one page under the scratch parent page.",
+  "vars": {
+    "parentPageId": "SET-ME"
+  },
+  "targets": [
+    {
+      "label": "notion-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "notion-search",
+        "args": {
+          "query": "privos"
+        }
+      },
+      "write": {
+        "tool": "notion-create-pages",
+        "args": {
+          "parent": {
+            "page_id": "{parentPageId}"
+          },
+          "pages": [
+            {
+              "properties": {
+                "title": "privos connector self-test (notion, wave 1 lot 2)"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

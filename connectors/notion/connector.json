@@ -1,0 +1,79 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.notion",
+  "name": "Notion",
+  "vendor": "Notion",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search, read and write Notion pages from a room agent through Notion's hosted MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "bearer",
+    "hosts": [
+      {
+        "host": "mcp.notion.com",
+        "pathPrefix": "/mcp",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "secureForm": [
+      {
+        "key": "token",
+        "label": "Notion MCP token (Business/Enterprise, created by a workspace owner)",
+        "secret": true
+      }
+    ],
+    "oauthNote": "Notion MCP OAuth uses dynamic client registration only (https://mcp.notion.com/register); no customer-registered client is documented. PrivOS registers no app, so OAuth waits for Hub DCR support."
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.notion.com/mcp",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "notion-search",
+      "access": "read"
+    },
+    {
+      "name": "notion-fetch",
+      "access": "read"
+    },
+    {
+      "name": "notion-create-pages",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "notion-update-page",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "notion-search",
+    "write": "notion-create-pages"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "A workspace owner deletes the MCP token in the Notion Developer portal; OAuth connections are removed in Notion Settings > Connections."
+  }
+}

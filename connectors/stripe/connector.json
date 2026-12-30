@@ -1,0 +1,78 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.stripe",
+  "name": "Stripe",
+  "vendor": "Stripe",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read Stripe account data and make approved Stripe API writes from a room agent through Stripe's hosted MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "api_key",
+    "hosts": [
+      {
+        "host": "mcp.stripe.com",
+        "pathPrefix": "/",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "secureForm": [
+      {
+        "key": "apiKey",
+        "label": "Stripe agent API key with restricted (least-privilege) permissions",
+        "secret": true
+      }
+    ],
+    "oauthNote": "Stripe MCP OAuth has no documented customer-registered client; PrivOS registers no app, so only an agent API key is offered."
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.stripe.com",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "get_stripe_account_info",
+      "access": "read"
+    },
+    {
+      "name": "stripe_api_read",
+      "access": "read"
+    },
+    {
+      "name": "stripe_api_search",
+      "access": "read"
+    },
+    {
+      "name": "stripe_api_write",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "get_stripe_account_info",
+    "write": "stripe_api_write"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://dashboard.stripe.com/apikeys"
+  }
+}

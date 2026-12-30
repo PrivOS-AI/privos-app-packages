@@ -1,0 +1,123 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.google-sheets",
+  "name": "Google Sheets",
+  "vendor": "Google",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read and update Google Sheets from a room agent through Google's hosted Sheets MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "sheetsmcp.googleapis.com",
+        "pathPrefix": "/mcp/v1",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "https://www.googleapis.com/auth/spreadsheets.readonly",
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        "write": [
+          "https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.file"
+        ]
+      },
+      "extraAuthorizeParams": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "clientType": "Web application, internal user type",
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://sheetsmcp.googleapis.com/mcp/v1",
+    "hosting": "vendor-hosted",
+    "terms": [
+      "https://developers.google.com/terms",
+      "https://workspace.google.com/terms/ai-tools",
+      "https://developers.google.com/terms/api-services-user-data-policy"
+    ]
+  },
+  "tools": [
+    {
+      "name": "get_spreadsheet",
+      "access": "read"
+    },
+    {
+      "name": "get_values",
+      "access": "read"
+    },
+    {
+      "name": "update_values",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "append_values",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "batch_clear_values",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update_formulas",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "insert_dimension",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update_spreadsheet",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "copy_sheet_to_another_spreadsheet",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "get_values",
+    "write": "append_values"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://myaccount.google.com/permissions"
+  }
+}

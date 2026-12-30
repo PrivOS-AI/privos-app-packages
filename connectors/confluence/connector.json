@@ -1,0 +1,82 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.confluence",
+  "name": "Confluence",
+  "vendor": "Atlassian",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search, read and create Confluence content from a room agent through Atlassian's hosted Rovo MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "basic",
+    "alternatives": [
+      "bearer"
+    ],
+    "hosts": [
+      {
+        "host": "mcp.atlassian.com",
+        "pathPrefix": "/v1/mcp",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": [
+      {
+        "template": "basic"
+      },
+      {
+        "header": "Authorization",
+        "template": "Bearer {secret}"
+      }
+    ],
+    "secureForm": [
+      {
+        "key": "credential",
+        "label": "Atlassian account email:API token (Basic), or a service-account API key (Bearer)",
+        "secret": true
+      }
+    ],
+    "oauthNote": "Rovo MCP OAuth uses dynamic client registration only; a customer-registered client is not supported yet (Atlassian ROVO-870). PrivOS registers no app, so OAuth is not offered."
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.atlassian.com/v1/mcp",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "searchConfluence",
+      "access": "read"
+    },
+    {
+      "name": "getConfluenceContent",
+      "access": "read"
+    },
+    {
+      "name": "createConfluenceContent",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "searchConfluence",
+    "write": "createConfluenceContent"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://id.atlassian.com/manage-profile/security/api-tokens"
+  }
+}

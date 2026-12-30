@@ -1,0 +1,30 @@
+{
+  "credentialEnv": "ATLASSIAN_BASIC_CREDENTIAL",
+  "note": "email:api_token for a test site where an org admin enabled API-token auth for the Rovo MCP server; write acts only on the scratch issue/space in vars. Tool argument names are checked at L2.",
+  "vars": {
+    "cloudId": "SET-ME",
+    "spaceId": "SET-ME"
+  },
+  "targets": [
+    {
+      "label": "atlassian-confluence-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "searchConfluence",
+        "args": {
+          "cloudId": "{cloudId}",
+          "query": "privos"
+        }
+      },
+      "write": {
+        "tool": "createConfluenceContent",
+        "args": {
+          "cloudId": "{cloudId}",
+          "spaceId": "{spaceId}",
+          "title": "privos connector self-test (confluence, wave 1 lot 2)",
+          "body": "Self-test page, safe to delete."
+        }
+      }
+    }
+  ]
+}

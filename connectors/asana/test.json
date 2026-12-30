@@ -1,0 +1,28 @@
+{
+  "credentialEnv": "ASANA_MCP_ACCESS_TOKEN",
+  "note": "Token from the customer's own Asana MCP app; write comments only on the scratch task.",
+  "vars": {
+    "workspaceGid": "SET-ME",
+    "testTaskGid": "SET-ME"
+  },
+  "targets": [
+    {
+      "label": "asana-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "search_tasks",
+        "args": {
+          "workspace": "{workspaceGid}",
+          "text": "privos"
+        }
+      },
+      "write": {
+        "tool": "add_comment",
+        "args": {
+          "task_id": "{testTaskGid}",
+          "text": "privos connector self-test (asana, wave 1 lot 2)"
+        }
+      }
+    }
+  ]
+}

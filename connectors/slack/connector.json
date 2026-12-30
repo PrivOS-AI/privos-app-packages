@@ -1,0 +1,107 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.slack",
+  "name": "Slack",
+  "vendor": "Slack",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Search and read Slack conversations and post messages from a room agent through Slack's hosted MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "mcp.slack.com",
+        "pathPrefix": "/mcp",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "oauth2": {
+      "authorizeUrl": "https://slack.com/oauth/v2_user/authorize",
+      "tokenUrl": "https://slack.com/api/oauth.v2.user.access",
+      "pkce": true,
+      "tokenType": "user",
+      "scopes": {
+        "read": [
+          "search:read.public",
+          "search:read.private",
+          "search:read.im",
+          "search:read.mpim",
+          "search:read.files",
+          "search:read.users",
+          "channels:history",
+          "groups:history",
+          "im:history",
+          "mpim:history",
+          "channels:read",
+          "users:read",
+          "files:read",
+          "canvases:read"
+        ],
+        "write": [
+          "chat:write",
+          "canvases:write",
+          "reactions:write"
+        ]
+      },
+      "byoClient": true,
+      "appManifest": "slack-app-manifest.yaml",
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.slack.com/mcp",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "slack_search_public",
+      "access": "read"
+    },
+    {
+      "name": "slack_read_channel",
+      "access": "read"
+    },
+    {
+      "name": "slack_read_thread",
+      "access": "read"
+    },
+    {
+      "name": "slack_send_message",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "slack_send_message_draft",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "slack_search_public",
+    "write": "slack_send_message_draft"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://slack.com/apps/manage"
+  }
+}

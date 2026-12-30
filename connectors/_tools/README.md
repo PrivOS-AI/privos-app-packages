@@ -54,7 +54,7 @@ package or node).
 | Level | Meaning | Tool |
 |---|---|---|
 | L0 | `validate.mjs` passes | `node connectors/_tools/validate.mjs [connectors/<slug>]` |
-| L1 | Endpoint or binary is live: a remote MCP answers `initialize` with 401 + `WWW-Authenticate` (and RFC 9728 metadata when advertised) or 200; a stdio package is packed at the exact pin, its sha256 matches, it installs with `--ignore-scripts`, every installed dependency has a permissive license, and `tools/list` contains the manifest tools | `selftest.mjs --l1-only` |
+| L1 | Endpoint or binary is live: a remote MCP answers `initialize` with 401 + `WWW-Authenticate` (and RFC 9728 metadata when advertised), a bare 401 whose RFC 9728 metadata (path-inserted well-known URI, then host root) names an authorization server, or 200; a stdio package is packed at the exact pin, its sha256 matches, it installs with `--ignore-scripts`, every installed dependency has a permissive license, and `tools/list` contains the manifest tools | `selftest.mjs --l1-only` |
 | L2 | Live read **and** write with a real credential through the relay (remote) or `vault.env` path (stdio) | `selftest.mjs` |
 
 Verdicts: `PASS` (L0+L1+L2), `PASS-L1` (L2 needs a customer credential), `FAIL`.

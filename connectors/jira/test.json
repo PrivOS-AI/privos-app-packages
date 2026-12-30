@@ -1,0 +1,29 @@
+{
+  "credentialEnv": "ATLASSIAN_BASIC_CREDENTIAL",
+  "note": "email:api_token for a test site where an org admin enabled API-token auth for the Rovo MCP server; write acts only on the scratch issue/space in vars. Tool argument names are checked at L2.",
+  "vars": {
+    "cloudId": "SET-ME",
+    "testIssue": "SET-ME-1"
+  },
+  "targets": [
+    {
+      "label": "atlassian-jira-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "getJiraIssue",
+        "args": {
+          "cloudId": "{cloudId}",
+          "issueIdOrKey": "{testIssue}"
+        }
+      },
+      "write": {
+        "tool": "addOrEditJiraIssueComment",
+        "args": {
+          "cloudId": "{cloudId}",
+          "issueIdOrKey": "{testIssue}",
+          "commentBody": "privos connector self-test (jira, wave 1 lot 2)"
+        }
+      }
+    }
+  ]
+}

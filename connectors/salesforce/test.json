@@ -1,0 +1,34 @@
+{
+  "credentialEnv": "SALESFORCE_ACCESS_TOKEN",
+  "note": "Access token from the customer's own External Client App on a Developer Edition org; write creates one test Account. Full tool list is confirmed by tools/list at L2.",
+  "vars": {
+    "myDomain": "example",
+    "server": "platform/sobject-all"
+  },
+  "targets": [
+    {
+      "label": "salesforce-hosted-mcp-via-relay",
+      "via": "relay",
+      "url": "https://api.salesforce.com/platform/mcp/v1/d/{myDomain}/{server}",
+      "expectTools": [
+        "getObjectSchema",
+        "createSobjectRecord"
+      ],
+      "read": {
+        "tool": "getObjectSchema",
+        "args": {
+          "objectApiName": "Account"
+        }
+      },
+      "write": {
+        "tool": "createSobjectRecord",
+        "args": {
+          "objectApiName": "Account",
+          "fields": {
+            "Name": "privos connector self-test (salesforce, wave 1 lot 2)"
+          }
+        }
+      }
+    }
+  ]
+}

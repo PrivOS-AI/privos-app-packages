@@ -1,0 +1,116 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.airtable",
+  "name": "Airtable",
+  "vendor": "Airtable",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "List, search and write Airtable records from a room agent through Airtable's hosted MCP server.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "pat",
+    "alternatives": [
+      "oauth2"
+    ],
+    "hosts": [
+      {
+        "host": "mcp.airtable.com",
+        "pathPrefix": "/mcp",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "secureForm": [
+      {
+        "key": "token",
+        "label": "Airtable personal access token (scoped to chosen bases)",
+        "secret": true
+      }
+    ],
+    "oauth2": {
+      "authorizeUrl": "https://airtable.com/oauth2/v1/authorize",
+      "tokenUrl": "https://airtable.com/oauth2/v1/token",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "data.records:read",
+          "schema.bases:read",
+          "data.recordComments:read",
+          "workspacesAndBases:read"
+        ],
+        "write": [
+          "data.records:write",
+          "data.recordComments:write"
+        ]
+      },
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://mcp.airtable.com/mcp",
+    "hosting": "vendor-hosted"
+  },
+  "tools": [
+    {
+      "name": "list_bases",
+      "access": "read"
+    },
+    {
+      "name": "search_bases",
+      "access": "read"
+    },
+    {
+      "name": "list_tables_for_base",
+      "access": "read"
+    },
+    {
+      "name": "get_table_schema",
+      "access": "read"
+    },
+    {
+      "name": "list_records_for_table",
+      "access": "read"
+    },
+    {
+      "name": "search_records",
+      "access": "read"
+    },
+    {
+      "name": "create_records_for_table",
+      "access": "write",
+      "confirm": true
+    },
+    {
+      "name": "update_records_for_table",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "list_bases",
+    "write": "create_records_for_table"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeUrl": "https://airtable.com/create/tokens"
+  }
+}

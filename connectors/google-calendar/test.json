@@ -1,0 +1,27 @@
+{
+  "credentialEnv": "GOOGLE_OAUTH_ACCESS_TOKEN",
+  "note": "User access token from the customer's own internal OAuth client; write test acts only on the scratch file or doc named in vars.",
+  "vars": {},
+  "targets": [
+    {
+      "label": "google-calendar-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "list_events",
+        "args": {
+          "calendarId": "primary",
+          "pageSize": 5
+        }
+      },
+      "write": {
+        "tool": "create_event",
+        "args": {
+          "calendarId": "primary",
+          "summary": "privos connector self-test (google-calendar, wave 1 lot 2)",
+          "startTime": "2027-01-05T09:00:00Z",
+          "endTime": "2027-01-05T09:15:00Z"
+        }
+      }
+    }
+  ]
+}

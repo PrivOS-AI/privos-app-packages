@@ -1,0 +1,95 @@
+{
+  "schema": "privos-connector/v1",
+  "id": "ai.privos.connector.salesforce",
+  "name": "Salesforce",
+  "vendor": "Salesforce",
+  "version": "1.0.0",
+  "category": "Connectors",
+  "description": "Read and create Salesforce records from a room agent through Salesforce Hosted MCP Servers.",
+  "scope": [
+    "workspace",
+    "room"
+  ],
+  "auth": {
+    "type": "oauth2",
+    "hosts": [
+      {
+        "host": "api.salesforce.com",
+        "pathPrefix": "/platform/mcp/",
+        "methods": [
+          "GET",
+          "POST",
+          "DELETE"
+        ]
+      }
+    ],
+    "inject": {
+      "header": "Authorization",
+      "template": "Bearer {secret}"
+    },
+    "install": [
+      {
+        "key": "myDomain",
+        "label": "My Domain name (the part before .my.salesforce.com)",
+        "required": true
+      },
+      {
+        "key": "server",
+        "label": "MCP server: platform/sobject-reads (read-only) or platform/sobject-all",
+        "required": true
+      }
+    ],
+    "oauth2": {
+      "authorizeUrl": "https://login.salesforce.com/services/oauth2/authorize",
+      "tokenUrl": "https://login.salesforce.com/services/oauth2/token",
+      "pkce": true,
+      "scopes": {
+        "read": [
+          "mcp_api",
+          "refresh_token"
+        ],
+        "write": [
+          "mcp_api",
+          "refresh_token"
+        ]
+      },
+      "byoClient": true,
+      "setupGuide": "setup.md"
+    }
+  },
+  "runtime": {
+    "kind": "remote-mcp",
+    "transport": "streamable-http",
+    "url": "https://api.salesforce.com/platform/mcp/v1/d/{install.myDomain}/{install.server}",
+    "hosting": "vendor-hosted"
+  },
+  "toolsFromServer": {
+    "defaultAccess": "write",
+    "confirmWrites": true
+  },
+  "tools": [
+    {
+      "name": "getObjectSchema",
+      "access": "read"
+    },
+    {
+      "name": "createSobjectRecord",
+      "access": "write",
+      "confirm": true
+    }
+  ],
+  "test": {
+    "read": "getObjectSchema",
+    "write": "createSobjectRecord"
+  },
+  "dataUse": {
+    "training": false,
+    "indexing": false
+  },
+  "uninstall": {
+    "removeRoomMcpEntries": true,
+    "revokeVaultBinding": true,
+    "deleteTokens": true,
+    "vendorRevokeNote": "Admin: Setup > Connected Apps OAuth Usage > the External Client App > Revoke; user: personal Settings > Connections."
+  }
+}

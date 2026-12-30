@@ -1,0 +1,30 @@
+{
+  "credentialEnv": "GOOGLE_OAUTH_ACCESS_TOKEN",
+  "note": "User access token from the customer's own internal OAuth client; write test acts only on the scratch file or doc named in vars.",
+  "vars": {
+    "testRecipient": "SET-ME@your-workspace-domain"
+  },
+  "targets": [
+    {
+      "label": "google-gmail-mcp-via-relay",
+      "via": "relay",
+      "read": {
+        "tool": "search_threads",
+        "args": {
+          "query": "newer_than:7d",
+          "pageSize": 5
+        }
+      },
+      "write": {
+        "tool": "create_draft",
+        "args": {
+          "to": [
+            "{testRecipient}"
+          ],
+          "subject": "privos connector self-test (gmail, wave 1 lot 2)",
+          "body": "Draft only, not sent."
+        }
+      }
+    }
+  ]
+}
