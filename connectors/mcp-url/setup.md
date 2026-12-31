@@ -26,8 +26,7 @@ PrivOS discovers the authorization server from the MCP server itself:
 ```
 Console URL:        the MCP server operator's OAuth / developer settings
 App type:           OAuth 2.1 confidential web client, authorization code + PKCE (S256)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/mcp-url
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/mcp-url
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/mcp-url
 Scopes (read):      the read scopes listed in scopes_supported of the protected-resource metadata
 Scopes (write):     the write scopes from the same list, only if needed
 Consent / test users: per operator policy

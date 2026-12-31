@@ -9,8 +9,7 @@ Console URL:        https://console.cloud.google.com/apis/credentials (customer'
 APIs to enable:     calendar-json.googleapis.com and calendarmcp.googleapis.com (the Google Calendar MCP service)
 App type:           OAuth client ID, "Web application", user type Internal; tick
                     "Use this client for an AI-powered agent" (Google Auth Platform > Clients)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/google
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/google
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/google
 Scopes (read):      https://www.googleapis.com/auth/calendar.calendarlist.readonly
                     https://www.googleapis.com/auth/calendar.events.readonly
                     https://www.googleapis.com/auth/calendar.events.freebusy

@@ -19,8 +19,7 @@ OAuth client ("bring your own client").
 Console URL:        https://github.com/organizations/<org>/settings/apps/new (GitHub App, recommended)
                     or https://github.com/organizations/<org>/settings/applications/new (OAuth App)
 App type:           GitHub App (fine-grained permissions, user tokens expire, refresh token issued)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/github
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/github
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/github
 Scopes (read):      GitHub App: Metadata read, Issues read. OAuth App: repo (cannot split read/write)
 Scopes (write):     GitHub App: Issues read/write (+ Pull requests read/write if needed). OAuth App: repo
 Consent / test users: no vendor review; an organisation may require owner approval for OAuth Apps

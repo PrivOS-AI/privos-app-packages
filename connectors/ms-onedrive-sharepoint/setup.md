@@ -9,8 +9,7 @@ Console URL:        https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredAp
                     (Entra admin center > Identity > Applications > App registrations > New registration)
 App type:           Web application, single tenant ("Accounts in this organizational directory only"),
                     with a client secret (Certificates & secrets > New client secret)
-Redirect URI:       platform "Web": https://<workspace>/api/v1/connectors.oauth.callback/ms-onedrive-sharepoint
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/ms-onedrive-sharepoint
+Redirect URI:       platform "Web": https://<your-workspace>/api/v1/connectors.oauth.callback/ms-onedrive-sharepoint
 Scopes (read):      openid offline_access User.Read Files.Read Sites.Read.All
 Scopes (write):     Files.ReadWrite Sites.ReadWrite.All (add these only when the agent must write)
 Consent / test users: Files.Read, Files.ReadWrite, Sites.Read.All and Sites.ReadWrite.All do not need admin consent by default as delegated permissions; the agent reaches only what the signed-in user can reach. Tenants that want to limit SharePoint to chosen sites can use Sites.Selected instead (admin grants per site); tenant-wide site search then stops working.

@@ -1,13 +1,13 @@
 # Slack app manifest for the PrivOS Slack connector.
 # Import it as a NEW internal app in YOUR workspace: https://api.slack.com/apps > Create New App > From a manifest.
 # Then turn on Agents > "Slack Model Context Protocol (MCP) Server" in the app settings (not a manifest field).
-# Replace the redirect URL with your own workspace host; the roxane-dev value is shown.
+# Replace the redirect URL with your own workspace host; a placeholder is shown.
 display_information:
   name: PrivOS Connector
   description: Lets PrivOS room agents search Slack and post on your behalf through Slack's MCP server.
 oauth_config:
   redirect_urls:
-    - https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/slack
+    - https://<your-workspace>/api/v1/connectors.oauth.callback/slack
   scopes:
     user:
       - search:read.public

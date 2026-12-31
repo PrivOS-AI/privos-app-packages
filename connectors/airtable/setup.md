@@ -12,8 +12,7 @@
 ```
 Console URL:        https://airtable.com/create/oauth (customer's own Airtable account)
 App type:           Airtable OAuth integration, authorization code + PKCE S256
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/airtable
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/airtable
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/airtable
 Scopes (read):      data.records:read schema.bases:read data.recordComments:read workspacesAndBases:read
 Scopes (write):     data.records:write data.recordComments:write
 Consent / test users: no Airtable review for a private integration; the user picks bases at consent

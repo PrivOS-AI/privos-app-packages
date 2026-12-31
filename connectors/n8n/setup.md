@@ -10,9 +10,8 @@ Console URL:        your n8n instance > Settings > Instance-level MCP
 App type:           instance MCP access token (Bearer)
 Redirect URI:       none for the token path. n8n also advertises OAuth (RFC 9728) on the MCP
                     endpoint; a BYO OAuth client would use
-                    https://<workspace>/api/v1/connectors.oauth.callback/n8n
-                    (roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/n8n,
-                    proposed route, not built yet)
+                    https://<your-workspace>/api/v1/connectors.oauth.callback/n8n
+                    (proposed route, not built yet)
 Scopes (read):      only workflows you mark "Available in MCP" are visible at all
 Scopes (write):     same set; publish/unpublish/execute act on those workflows only
 Consent / test users: an instance owner or admin enables instance-level MCP

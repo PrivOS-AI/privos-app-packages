@@ -9,8 +9,7 @@ Console URL:        https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredAp
                     (Entra admin center > Identity > Applications > App registrations > New registration)
 App type:           Web application, single tenant ("Accounts in this organizational directory only"),
                     with a client secret (Certificates & secrets > New client secret)
-Redirect URI:       platform "Web": https://<workspace>/api/v1/connectors.oauth.callback/ms-excel
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/ms-excel
+Redirect URI:       platform "Web": https://<your-workspace>/api/v1/connectors.oauth.callback/ms-excel
 Scopes (read):      openid offline_access User.Read Files.ReadWrite
 Scopes (write):     Files.ReadWrite (add these only when the agent must write)
 Consent / test users: Microsoft Graph names Files.ReadWrite as the least-privileged delegated scope for every workbook call, reads included, so there is no read-only scope split for Excel. Use the read-only install switch to hide the write tools. No admin consent is needed by default.

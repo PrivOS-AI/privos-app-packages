@@ -9,8 +9,7 @@ Console URL:        https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredAp
                     (Entra admin center > Identity > Applications > App registrations > New registration)
 App type:           Web application, single tenant ("Accounts in this organizational directory only"),
                     with a client secret (Certificates & secrets > New client secret)
-Redirect URI:       platform "Web": https://<workspace>/api/v1/connectors.oauth.callback/ms-teams
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/ms-teams
+Redirect URI:       platform "Web": https://<your-workspace>/api/v1/connectors.oauth.callback/ms-teams
 Scopes (read):      openid offline_access User.Read Chat.Read Team.ReadBasic.All Channel.ReadBasic.All ChannelMessage.Read.All
 Scopes (write):     ChatMessage.Send ChannelMessage.Send (add these only when the agent must write)
 Consent / test users: ChannelMessage.Read.All (read channel messages) always needs admin consent. Chat.Read, Team.ReadBasic.All, Channel.ReadBasic.All, ChatMessage.Send and ChannelMessage.Send do not by default. Teams needs a work or school account (the server runs in org mode).

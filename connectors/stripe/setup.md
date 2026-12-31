@@ -4,7 +4,7 @@
 Console URL:        https://dashboard.stripe.com/apikeys > Create agent key (start in a sandbox)
 App type:           Stripe agent API key (Bearer), restricted permissions; no OAuth client
 Redirect URI:       not used (no customer-registered OAuth client is documented).
-                    Proposed if offered later: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/stripe
+                    Proposed if offered later: https://<your-workspace>/api/v1/connectors.oauth.callback/stripe
 Scopes (read):      restricted key permissions set to Read on only the resources needed, e.g.
                     Customers, Products, Prices, Payment Links, Balance
 Scopes (write):     Write only where the agent must create or change objects (e.g. Customers,

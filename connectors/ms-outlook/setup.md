@@ -9,8 +9,7 @@ Console URL:        https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredAp
                     (Entra admin center > Identity > Applications > App registrations > New registration)
 App type:           Web application, single tenant ("Accounts in this organizational directory only"),
                     with a client secret (Certificates & secrets > New client secret)
-Redirect URI:       platform "Web": https://<workspace>/api/v1/connectors.oauth.callback/ms-outlook
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/ms-outlook
+Redirect URI:       platform "Web": https://<your-workspace>/api/v1/connectors.oauth.callback/ms-outlook
 Scopes (read):      openid offline_access User.Read Mail.Read Calendars.Read Calendars.Read.Shared
 Scopes (write):     Mail.ReadWrite Mail.Send Calendars.ReadWrite (add these only when the agent must write)
 Consent / test users: None of these delegated scopes needs admin consent by default (Mail.Read, Mail.ReadWrite, Mail.Send, Calendars.Read, Calendars.Read.Shared, Calendars.ReadWrite). If the tenant has turned user consent off, an admin grants consent once for the organisation.

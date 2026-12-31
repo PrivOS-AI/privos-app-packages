@@ -10,8 +10,8 @@ Console URL:        https://trello.com/apps/admin (Power-Up admin portal)
 App type:           Trello Power-Up with an API key; user token via the authorize link
 Redirect URI:       none for the manual token (Trello shows the token on its page).
                     For a future PrivOS-driven flow: allowed origin
-                    https://roxane-dev.privos.io and return_url
-                    https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/trello (proposed route)
+                    https://<your-workspace> and return_url
+                    https://<your-workspace>/api/v1/connectors.oauth.callback/trello (proposed route)
 Scopes (read):      read
 Scopes (write):     read,write (account is never needed)
 Consent / test users: the Trello user approves the authorize page; Workspace admins may
@@ -26,8 +26,7 @@ Revoke:             https://trello.com/u/<username>/account > Applications > Rev
 ## Steps
 
 1. Open https://trello.com/apps/admin, create a Power-Up for your Workspace (or open an
-   existing one), and generate an API key. Add `https://<workspace>` (for roxane-dev:
-   `https://roxane-dev.privos.io`) to its allowed origins.
+   existing one), and generate an API key. Add `https://<your-workspace>` to its allowed origins.
 2. Signed in as the Trello user the agent should act as (use a dedicated test or service
    account where possible), open:
    `https://trello.com/1/authorize?expiration=30days&scope=read,write&response_type=token&key=<API key>`

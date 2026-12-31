@@ -7,8 +7,8 @@ PrivOS registers no Slack app. Each customer workspace imports the shipped manif
 Console URL:        https://api.slack.com/apps > Create New App > From a manifest > pick YOUR workspace
 App type:           internal Slack app (not distributed), user-token OAuth; then Agents >
                     "Slack Model Context Protocol (MCP) Server" > On
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/slack
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/slack (already in slack-app-manifest.yaml; change it to your host)
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/slack
+                    (also in slack-app-manifest.yaml; replace <your-workspace> there with your host)
 Scopes (read):      search:read.public search:read.private search:read.im search:read.mpim
                     search:read.files search:read.users channels:history groups:history
                     im:history mpim:history channels:read users:read files:read canvases:read

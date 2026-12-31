@@ -4,8 +4,7 @@
 Console URL:        HubSpot account > Development > MCP Connectors > Create MCP connector
                     docs: https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-a-custom-mcp-connector
 App type:           HubSpot MCP connector (OAuth 2.1 public/confidential client, PKCE S256 required)
-Redirect URI:       https://<workspace>/api/v1/connectors.oauth.callback/hubspot
-                    roxane-dev: https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/hubspot
+Redirect URI:       https://<your-workspace>/api/v1/connectors.oauth.callback/hubspot
 Scopes (read):      none requested; HubSpot derives them from the tools and the user's permissions
 Scopes (write):     same; requests run as the installing user, so a read-only HubSpot user cannot write
 Consent / test users: each user installs the connector once; scope changes need a reinstall.

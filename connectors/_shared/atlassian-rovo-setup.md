@@ -9,8 +9,7 @@ Rovo MCP OAuth 2.1 works only through dynamic client registration; a customer-re
 is not supported yet (open request ROVO-870, https://jira.atlassian.com/browse/ROVO-870).
 PrivOS registers no vendor app, so the connectors use API-token authentication until Atlassian
 accepts a customer client. If it does, the redirect URI will be
-`https://<workspace>/api/v1/connectors.oauth.callback/atlassian`
-(roxane-dev: `https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/atlassian`).
+`https://<your-workspace>/api/v1/connectors.oauth.callback/atlassian`.
 
 ## Steps
 

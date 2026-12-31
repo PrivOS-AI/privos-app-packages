@@ -34,8 +34,7 @@ fallback is needed: Google hosts an MCP server for all five products.
    the scopes of the connectors you install (each connector's `setup.md` lists them).
 4. **Client:** Google Auth Platform > Clients > Create client: type **Web application**. Tick
    **"Use this client for an AI-powered agent"**. Authorised redirect URI:
-   `https://<workspace>/api/v1/connectors.oauth.callback/google`
-   (roxane-dev: `https://roxane-dev.privos.io/api/v1/connectors.oauth.callback/google`).
+   `https://<your-workspace>/api/v1/connectors.oauth.callback/google`.
    Google's MCP servers support no dynamic client registration, so this static client is required.
 5. **Paste into PrivOS:** Administration > Connectors > OAuth clients > Google: Client ID and
    Client secret. PrivOS requests `access_type=offline` and `prompt=consent` for a refresh token.
